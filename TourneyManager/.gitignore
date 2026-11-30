@@ -3,8 +3,13 @@
 *.db
 
 # Salidas de compilación y empaquetado
-build/
-dist/
+/build/
+/dist/
+/paquete/
+/salida/
+/instalador/
+/TourneyManager/build/
+/TourneyManager/dist/
 
 # Configuración local de NetBeans
 nbproject/private/

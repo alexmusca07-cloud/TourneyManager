@@ -69,5 +69,20 @@
     properties which you can use, check the target you are overriding in the
     nbproject/build-impl.xml file. 
 
-    -->
+    -->    <target name="-post-jar">
+
+        <jar destfile="${dist.dir}/TourneyManager-1.0.jar"
+             duplicate="preserve">
+
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+            </manifest>
+
+            <fileset dir="${build.classes.dir}"/>
+
+            <zipgroupfileset dir="lib" includes="*.jar"/>
+
+        </jar>
+
+    </target>
 </project>
