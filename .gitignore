@@ -7,3 +7,9 @@ dist/
 
 # Configuración local de NetBeans
 nbproject/private/
+
+/salida/
+/paquete/
+/instalador/
+/TourneyManager/build/
+/TourneyManager/dist/
