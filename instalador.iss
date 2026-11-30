@@ -35,6 +35,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=instalador
 OutputBaseFilename=TourneyManager-1.0.0-setup
+SetupIconFile=recursos\icono.ico
 SolidCompression=yes
 WizardStyle=modern dynamic
 
