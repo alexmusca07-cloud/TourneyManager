@@ -8,8 +8,17 @@ package es.izquierdofp.tourneymanager.vista;
  *
  * @author AlexG
  */
+import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import java.text.ParseException;
+import javax.swing.JOptionPane;
+
 public class DialogoEquipo extends javax.swing.JDialog {
-    
+
+    private Equipo equipo;
+    private String rutaLogo;
+    private boolean guardado = false;
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoEquipo.class.getName());
 
     /**
@@ -19,6 +28,99 @@ public class DialogoEquipo extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
     }
+
+    public DialogoEquipo(java.awt.Frame parent, Equipo equipo) {
+        this(parent, true);
+        this.equipo = equipo;
+
+        if (equipo != null) {
+            setTitle("Editar equipo");
+            lblTitulo.setText("Editar equipo");
+            lblDescripcion.setText("Modifica los datos del equipo");
+            cargarEquipo();
+        }
+
+        setLocationRelativeTo(parent);
+    }
+
+    private void cargarEquipo() {
+        txtNombre.setText(equipo.getNombre());
+        txtCiudad.setText(equipo.getCiudad());
+        spnFundacion.setValue(equipo.getFundacion());
+        rutaLogo = equipo.getLogo();
+    }
+
+    public boolean isGuardado() {
+        return guardado;
+    }
+    private void guardarEquipo() {
+    String nombre = txtNombre.getText().trim();
+    String ciudad = txtCiudad.getText().trim();
+
+    if (nombre.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Introduce el nombre del equipo.",
+                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+        txtNombre.requestFocusInWindow();
+        return;
+    }
+
+    if (ciudad.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Introduce la ciudad del equipo.",
+                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+        txtCiudad.requestFocusInWindow();
+        return;
+    }
+
+    try {
+        spnFundacion.commitEdit();
+    } catch (ParseException e) {
+        JOptionPane.showMessageDialog(this,
+                "Introduce un año válido entre 1990 y 2100.",
+                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+        spnFundacion.requestFocusInWindow();
+        return;
+    }
+
+    int fundacion = ((Number) spnFundacion.getValue()).intValue();
+
+    if (fundacion < 1990 || fundacion > 2100) {
+        JOptionPane.showMessageDialog(this,
+                "El año de fundación debe estar entre 1990 y 2100.",
+                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+        spnFundacion.requestFocusInWindow();
+        return;
+    }
+
+    Equipo datos = new Equipo();
+    datos.setNombre(nombre);
+    datos.setCiudad(ciudad);
+    datos.setFundacion(fundacion);
+    datos.setLogo(rutaLogo);
+
+    EquipoDAO equipoDAO = new EquipoDAO();
+    boolean resultado;
+
+    if (equipo == null) {
+        resultado = equipoDAO.insertar(datos) > 0;
+    } else {
+        datos.setId(equipo.getId());
+        resultado = equipoDAO.actualizar(datos);
+    }
+
+    if (!resultado) {
+        JOptionPane.showMessageDialog(this,
+                "No se ha podido guardar el equipo.\n"
+                + "El nombre debe ser único. Si no está repetido, "
+                + "consulta el error en la ventana Output.",
+                "Error al guardar", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+
+    guardado = true;
+    dispose();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -70,8 +172,10 @@ public class DialogoEquipo extends javax.swing.JDialog {
         btnSeleccionarLogo.setText("Elegir imagen…");
 
         btnGuardar.setText("Guardar");
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
 
         btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -142,6 +246,16 @@ public class DialogoEquipo extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
+    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        // TODO add your handling code here:
+        guardarEquipo();
+    }//GEN-LAST:event_btnGuardarActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -167,7 +281,7 @@ public class DialogoEquipo extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                DialogoEquipo dialog = new DialogoEquipo(new javax.swing.JFrame(), true);
+                DialogoEquipo dialog = new DialogoEquipo(null, null);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
