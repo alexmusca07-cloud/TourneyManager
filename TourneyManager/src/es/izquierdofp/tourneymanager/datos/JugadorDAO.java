@@ -4,10 +4,134 @@
  */
 package es.izquierdofp.tourneymanager.datos;
 
+import es.izquierdofp.tourneymanager.modelo.Jugador;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  *
  * @author AlexG
  */
 public class JugadorDAO {
-    
+
+    public List<Jugador> listar() {
+        List<Jugador> jugadores = new ArrayList<>();
+        String sql = "SELECT * FROM jugador ORDER BY equipo_id, nick";
+
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Jugador jugador = new Jugador();
+                jugador.setId(rs.getInt("id"));
+                jugador.setEquipoId(rs.getInt("equipo_id"));
+                jugador.setRolId(rs.getInt("rol_id"));
+                jugador.setNick(rs.getString("nick"));
+                jugador.setNombre(rs.getString("nombre"));
+                jugador.setEdad(rs.getInt("edad"));
+                jugadores.add(jugador);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return jugadores;
+    }
+
+    public List<Jugador> listarPorEquipo(int equipoId) {
+        List<Jugador> jugadores = new ArrayList<>();
+        String sql = "SELECT * FROM jugador WHERE equipo_id = ? ORDER BY nick";
+
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setInt(1, equipoId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Jugador jugador = new Jugador();
+                    jugador.setId(rs.getInt("id"));
+                    jugador.setEquipoId(rs.getInt("equipo_id"));
+                    jugador.setRolId(rs.getInt("rol_id"));
+                    jugador.setNick(rs.getString("nick"));
+                    jugador.setNombre(rs.getString("nombre"));
+                    jugador.setEdad(rs.getInt("edad"));
+                    jugadores.add(jugador);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return jugadores;
+    }
+
+    public int insertar(Jugador jugador) {
+        String sql = "INSERT INTO jugador (equipo_id, rol_id, nick, nombre, edad) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setInt(1, jugador.getEquipoId());
+            ps.setInt(2, jugador.getRolId());
+            ps.setString(3, jugador.getNick());
+            ps.setString(4, jugador.getNombre());
+            ps.setInt(5, jugador.getEdad());
+
+            return ps.executeUpdate();
+
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public boolean actualizar(Jugador jugador) {
+        String sql = "UPDATE jugador SET equipo_id = ?, rol_id = ?, nick = ?, nombre = ?, edad = ? WHERE id = ?";
+
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setInt(1, jugador.getEquipoId());
+            ps.setInt(2, jugador.getRolId());
+            ps.setString(3, jugador.getNick());
+            ps.setString(4, jugador.getNombre());
+            ps.setInt(5, jugador.getEdad());
+            ps.setInt(6, jugador.getId());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean eliminar(int id) {
+        String sql = "DELETE FROM jugador WHERE id = ?";
+
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public int contar() {
+        String sql = "SELECT COUNT(*) FROM jugador";
+
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
 }
