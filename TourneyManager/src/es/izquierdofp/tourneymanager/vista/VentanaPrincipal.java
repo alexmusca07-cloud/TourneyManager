@@ -3,20 +3,50 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package es.izquierdofp.tourneymanager.vista;
-
+import es.izquierdofp.tourneymanager.datos.DatabaseManager;
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.JugadorDAO;
+import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.vista.EquipoTableModel;
+import es.izquierdofp.tourneymanager.vista.InscripcionTableModel;
+import es.izquierdofp.tourneymanager.vista.JugadorTableModel;
+import es.izquierdofp.tourneymanager.vista.TorneoTableModel;
+import javax.swing.JOptionPane;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import java.awt.Image;
 /**
  *
  * @author AlexG
  */
 public class VentanaPrincipal extends javax.swing.JFrame {
-    
+    private EquipoTableModel modeloEquipos = new EquipoTableModel();
+    private JugadorTableModel modeloJugadores = new JugadorTableModel();
+    private TorneoTableModel modeloTorneos = new TorneoTableModel();
+    private InscripcionTableModel modeloInscripciones = new InscripcionTableModel();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
+    private EquipoDAO equipoDAO = new EquipoDAO();
+    private JugadorDAO jugadorDAO = new JugadorDAO();
 
     /**
      * Creates new form VentanaPrincipal
      */
     public VentanaPrincipal() {
         initComponents();
+        tblEquipos.setModel(modeloEquipos);
+        tblEquipos.setRowHeight(55);
+        tblJugadores.setModel(modeloJugadores);
+        tblTorneos.setModel(modeloTorneos);
+        tblInscripciones.setModel(modeloInscripciones);
+        cargarEquipos();
+        tblEquipos.getSelectionModel().addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting()) {
+            cargarJugadores();
+        }
+        });
     }
 
     /**
@@ -28,6 +58,18 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        popupEquipos = new javax.swing.JPopupMenu();
+        itemPopupEditarEquipo = new javax.swing.JMenuItem();
+        itemPopupEliminarEquipo = new javax.swing.JMenuItem();
+        popupJugadores = new javax.swing.JPopupMenu();
+        itemPopupEditarJugadores = new javax.swing.JMenuItem();
+        itemPopupEliminarJugadores = new javax.swing.JMenuItem();
+        popupTorneos = new javax.swing.JPopupMenu();
+        itemPopupEditarTorneos = new javax.swing.JMenuItem();
+        itemPopupEliminarTorneos = new javax.swing.JMenuItem();
+        popupInscripciones = new javax.swing.JPopupMenu();
+        itemPopupEditarInscripciones = new javax.swing.JMenuItem();
+        itemPopupEliminarInscripciones = new javax.swing.JMenuItem();
         tabPrincipal = new javax.swing.JTabbedPane();
         pnlEquipos = new javax.swing.JPanel();
         splitEquipos = new javax.swing.JSplitPane();
@@ -62,6 +104,53 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         btnAnadirInscripcion = new javax.swing.JButton();
         btnEditarInscripcion = new javax.swing.JButton();
         btnEliminarInscripcion = new javax.swing.JButton();
+        lblEstado = new javax.swing.JLabel();
+        menuPrincipal = new javax.swing.JMenuBar();
+        menuArchivo = new javax.swing.JMenu();
+        itemExportarCSV = new javax.swing.JMenuItem();
+        itemSalir = new javax.swing.JMenuItem();
+        menuEdicion = new javax.swing.JMenu();
+        itemNuevo = new javax.swing.JMenuItem();
+        itemEditar = new javax.swing.JMenuItem();
+        itemEliminar = new javax.swing.JMenuItem();
+        itemCatalogos = new javax.swing.JMenuItem();
+        menuVer = new javax.swing.JMenu();
+        itemTemaClaro = new javax.swing.JMenuItem();
+        itemTemaOscuro = new javax.swing.JMenuItem();
+        menuAyuda = new javax.swing.JMenu();
+        itemAcercaDe = new javax.swing.JMenuItem();
+
+        itemPopupEditarEquipo.setText("Editar");
+        itemPopupEditarEquipo.addActionListener(this::itemPopupEditarEquipoActionPerformed);
+        popupEquipos.add(itemPopupEditarEquipo);
+
+        itemPopupEliminarEquipo.setText("Eliminar");
+        itemPopupEliminarEquipo.addActionListener(this::itemPopupEliminarEquipoActionPerformed);
+        popupEquipos.add(itemPopupEliminarEquipo);
+
+        itemPopupEditarJugadores.setText("Editar");
+        itemPopupEditarJugadores.addActionListener(this::itemPopupEditarJugadoresActionPerformed);
+        popupJugadores.add(itemPopupEditarJugadores);
+
+        itemPopupEliminarJugadores.setText("Eliminar");
+        itemPopupEliminarJugadores.addActionListener(this::itemPopupEliminarJugadoresActionPerformed);
+        popupJugadores.add(itemPopupEliminarJugadores);
+
+        itemPopupEditarTorneos.setText("Editar");
+        itemPopupEditarTorneos.addActionListener(this::itemPopupEditarTorneosActionPerformed);
+        popupTorneos.add(itemPopupEditarTorneos);
+
+        itemPopupEliminarTorneos.setText("Eliminar");
+        itemPopupEliminarTorneos.addActionListener(this::itemPopupEliminarTorneosActionPerformed);
+        popupTorneos.add(itemPopupEliminarTorneos);
+
+        itemPopupEditarInscripciones.setText("Editar");
+        itemPopupEditarInscripciones.addActionListener(this::itemPopupEditarInscripcionesActionPerformed);
+        popupInscripciones.add(itemPopupEditarInscripciones);
+
+        itemPopupEliminarInscripciones.setText("Eliminar");
+        itemPopupEliminarInscripciones.addActionListener(this::itemPopupEliminarInscripcionesActionPerformed);
+        popupInscripciones.add(itemPopupEliminarInscripciones);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -87,11 +176,14 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblEquipos.setComponentPopupMenu(popupEquipos);
         jScrollPane1.setViewportView(tblEquipos);
 
         btnAnadirEquipo.setText("Añadir");
+        btnAnadirEquipo.addActionListener(this::btnAnadirEquipoActionPerformed);
 
         btnEditarEquipo.setText("Editar");
+        btnEditarEquipo.addActionListener(this::btnEditarEquipoActionPerformed);
 
         btnEliminarEquipo.setText("Eliminar");
         btnEliminarEquipo.addActionListener(this::btnEliminarEquipoActionPerformed);
@@ -103,13 +195,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             .addGroup(pnlListaEquiposLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(pnlListaEquiposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 740, Short.MAX_VALUE)
                     .addGroup(pnlListaEquiposLayout.createSequentialGroup()
                         .addComponent(jLabel1)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtBuscarEquipo))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlListaEquiposLayout.createSequentialGroup()
-                        .addGap(0, 511, Short.MAX_VALUE)
                         .addComponent(btnAnadirEquipo)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnEditarEquipo)
@@ -146,7 +237,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         btnQuitarJugador.setText("Quitar");
         btnQuitarJugador.addActionListener(this::btnQuitarJugadorActionPerformed);
 
-        lblJugadores.setText("Jugadores del equipo seleccionado");
+        lblJugadores.setText("Jugadores del equipo seleccionado:");
 
         tblJugadores.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -159,27 +250,29 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblJugadores.setComponentPopupMenu(popupJugadores);
         jScrollPane2.setViewportView(tblJugadores);
 
         javax.swing.GroupLayout pnlJugadoresLayout = new javax.swing.GroupLayout(pnlJugadores);
         pnlJugadores.setLayout(pnlJugadoresLayout);
         pnlJugadoresLayout.setHorizontalGroup(
             pnlJugadoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlJugadoresLayout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlJugadoresLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(pnlJugadoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(pnlJugadoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(pnlJugadoresLayout.createSequentialGroup()
-                        .addComponent(lblJugadores, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlJugadoresLayout.createSequentialGroup()
-                        .addGap(510, 510, 510)
-                        .addComponent(btnAnadirJugador, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(498, 498, 498)
+                        .addComponent(btnAnadirJugador, javax.swing.GroupLayout.DEFAULT_SIZE, 74, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnEditarJugador)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnQuitarJugador)))
-                .addContainerGap())
-            .addComponent(jScrollPane2)
+                        .addComponent(btnQuitarJugador)
+                        .addGap(18, 18, 18))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlJugadoresLayout.createSequentialGroup()
+                        .addGroup(pnlJugadoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(lblJugadores, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 727, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         pnlJugadoresLayout.setVerticalGroup(
             pnlJugadoresLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -217,6 +310,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblTorneos.setComponentPopupMenu(popupTorneos);
         jScrollPane3.setViewportView(tblTorneos);
 
         btnAnadirTorneo.setText("Añadir");
@@ -233,7 +327,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             .addGroup(pnlTorneosLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(pnlTorneosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 739, Short.MAX_VALUE)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 740, Short.MAX_VALUE)
                     .addGroup(pnlTorneosLayout.createSequentialGroup()
                         .addComponent(lblBuscarTorneo)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -261,7 +355,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                     .addComponent(btnAnadirTorneo)
                     .addComponent(btnEditarTorneo)
                     .addComponent(btnEliminarTorneo))
-                .addContainerGap(286, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         tabPrincipal.addTab("Torneos", pnlTorneos);
@@ -281,6 +375,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblInscripciones.setComponentPopupMenu(popupInscripciones);
         jScrollPane4.setViewportView(tblInscripciones);
 
         btnAnadirInscripcion.setText("Inscribir");
@@ -298,7 +393,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             .addGroup(pnlInscripcionesLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(pnlInscripcionesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 739, Short.MAX_VALUE)
+                    .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 740, Short.MAX_VALUE)
                     .addGroup(pnlInscripcionesLayout.createSequentialGroup()
                         .addComponent(lblBuscarInscripcion)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -326,16 +421,107 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                     .addComponent(btnAnadirInscripcion)
                     .addComponent(btnEditarInscripcion)
                     .addComponent(btnEliminarInscripcion))
-                .addGap(0, 286, Short.MAX_VALUE))
+                .addGap(0, 163, Short.MAX_VALUE))
         );
 
         tabPrincipal.addTab("Inscripciones", pnlInscripciones);
 
-        getContentPane().add(tabPrincipal, java.awt.BorderLayout.CENTER);
+        lblEstado.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblEstado.setText("Estado: Listo");
+
+        menuArchivo.setText("Archivo");
+
+        itemExportarCSV.setText("Exportar CSV");
+        menuArchivo.add(itemExportarCSV);
+
+        itemSalir.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Q, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        itemSalir.setText("Salir");
+        itemSalir.addActionListener(this::itemSalirActionPerformed);
+        menuArchivo.add(itemSalir);
+
+        menuPrincipal.add(menuArchivo);
+
+        menuEdicion.setText("Edición");
+
+        itemNuevo.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_N, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        itemNuevo.setText("Nuevo");
+        itemNuevo.addActionListener(this::itemNuevoActionPerformed);
+        menuEdicion.add(itemNuevo);
+
+        itemEditar.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_E, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        itemEditar.setText("Editar");
+        itemEditar.addActionListener(this::itemEditarActionPerformed);
+        menuEdicion.add(itemEditar);
+
+        itemEliminar.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DELETE, 0));
+        itemEliminar.setText("Eliminar");
+        menuEdicion.add(itemEliminar);
+
+        itemCatalogos.setText("Catálogos");
+        itemCatalogos.addActionListener(this::itemCatalogosActionPerformed);
+        menuEdicion.add(itemCatalogos);
+
+        menuPrincipal.add(menuEdicion);
+
+        menuVer.setText("Ver");
+
+        itemTemaClaro.setText("Tema claro");
+        menuVer.add(itemTemaClaro);
+
+        itemTemaOscuro.setText("Tema oscuro");
+        menuVer.add(itemTemaOscuro);
+
+        menuPrincipal.add(menuVer);
+
+        menuAyuda.setText("Ayuda");
+
+        itemAcercaDe.setText("Acerca de");
+        itemAcercaDe.addActionListener(this::itemAcercaDeActionPerformed);
+        menuAyuda.add(itemAcercaDe);
+
+        menuPrincipal.add(menuAyuda);
+
+        setJMenuBar(menuPrincipal);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(tabPrincipal)
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(lblEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 752, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(tabPrincipal)
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(lblEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 542, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
+        );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+    
+    private void cargarEquipos() {
+    java.util.List<Equipo> equipos = equipoDAO.listar();
 
+    System.out.println("Equipos encontrados: " + equipos.size());
+
+    modeloEquipos.setEquipos(equipos);
+    }
+    private void cargarJugadores() {
+    int fila = tblEquipos.getSelectedRow();
+
+    if (fila != -1) {
+        int id = modeloEquipos.getEquipoAt(fila).getId();
+        modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(id));
+    }
+}
     private void btnQuitarJugadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarJugadorActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnQuitarJugadorActionPerformed
@@ -345,7 +531,13 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEditarJugadorActionPerformed
 
     private void btnEliminarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarEquipoActionPerformed
-        // TODO add your handling code here:
+        int fila = tblEquipos.getSelectedRow();
+        if (fila != -1) {
+        int id = modeloEquipos.getEquipoAt(fila).getId();
+        equipoDAO.eliminar(id);
+        cargarEquipos();
+        modeloJugadores.setJugadores(new java.util.ArrayList<>());
+        }
     }//GEN-LAST:event_btnEliminarEquipoActionPerformed
 
     private void txtBuscarTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarTorneoActionPerformed
@@ -367,6 +559,121 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void btnAnadirInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirInscripcionActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnAnadirInscripcionActionPerformed
+
+    private void itemSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemSalirActionPerformed
+        System.exit(0);
+    }//GEN-LAST:event_itemSalirActionPerformed
+
+    private void itemAcercaDeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemAcercaDeActionPerformed
+        
+    }//GEN-LAST:event_itemAcercaDeActionPerformed
+
+    private void itemNuevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemNuevoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemNuevoActionPerformed
+
+    private void itemEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemEditarActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemEditarActionPerformed
+
+    private void itemCatalogosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemCatalogosActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemCatalogosActionPerformed
+
+    private void itemPopupEditarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarEquipoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEditarEquipoActionPerformed
+
+    private void itemPopupEliminarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarEquipoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEliminarEquipoActionPerformed
+
+    private void itemPopupEditarJugadoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarJugadoresActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEditarJugadoresActionPerformed
+
+    private void itemPopupEliminarJugadoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarJugadoresActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEliminarJugadoresActionPerformed
+
+    private void itemPopupEditarTorneosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarTorneosActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEditarTorneosActionPerformed
+
+    private void itemPopupEliminarTorneosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarTorneosActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEliminarTorneosActionPerformed
+
+    private void itemPopupEditarInscripcionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarInscripcionesActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEditarInscripcionesActionPerformed
+
+    private void itemPopupEliminarInscripcionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarInscripcionesActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_itemPopupEliminarInscripcionesActionPerformed
+
+    private void btnAnadirEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirEquipoActionPerformed
+    Equipo equipo = new Equipo();
+
+    String nombre = JOptionPane.showInputDialog(this, "Nombre del equipo:");
+    String ciudad = JOptionPane.showInputDialog(this, "Ciudad:");
+    String año = JOptionPane.showInputDialog(this, "Año de fundación:");
+
+    if (nombre != null && ciudad != null && año != null) {
+        equipo.setNombre(nombre);
+        equipo.setCiudad(ciudad);
+        equipo.setFundacion(Integer.parseInt(año));
+
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Seleccionar logo");
+        selector.setFileFilter(new FileNameExtensionFilter("Imagenes", "jpg", "png", "jpeg"));
+
+        if (selector.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            String ruta = selector.getSelectedFile().getAbsolutePath();
+
+            ImageIcon imagen = new ImageIcon(ruta);
+            Image imagenEscalada = imagen.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
+
+            JLabel vistaPrevia = new JLabel(new ImageIcon(imagenEscalada));
+
+            int opcion = JOptionPane.showConfirmDialog(this, vistaPrevia, "Vista previa del logo", JOptionPane.YES_NO_OPTION);
+
+            if (opcion == JOptionPane.YES_OPTION) {
+                equipo.setLogo(ruta);
+            } else {
+                equipo.setLogo("");
+            }
+        } else {
+            equipo.setLogo("");
+        }
+
+        equipoDAO.insertar(equipo);
+        cargarEquipos();
+        }
+    }//GEN-LAST:event_btnAnadirEquipoActionPerformed
+
+    private void btnEditarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarEquipoActionPerformed
+        int fila = tblEquipos.getSelectedRow();
+        if (fila != -1) {
+        Equipo equipo = modeloEquipos.getEquipoAt(fila);
+
+        String nombre = JOptionPane.showInputDialog(this, "Nombre:", equipo.getNombre());
+        String ciudad = JOptionPane.showInputDialog(this, "Ciudad:", equipo.getCiudad());
+        String año = JOptionPane.showInputDialog(this, "Fundación:", equipo.getFundacion());
+        if (nombre != null && ciudad != null && año != null) {
+            equipo.setNombre(nombre);
+            equipo.setCiudad(ciudad);
+            equipo.setFundacion(Integer.parseInt(año));
+            JFileChooser selector = new JFileChooser();
+            selector.setFileFilter(new FileNameExtensionFilter("Imagenes", "jpg", "png", "jpeg"));
+            if (selector.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                equipo.setLogo(selector.getSelectedFile().getAbsolutePath());
+            }
+            equipoDAO.actualizar(equipo);
+            cargarEquipos();
+        }
+    }
+    }//GEN-LAST:event_btnEditarEquipoActionPerformed
 
     /**
      * @param args the command line arguments
@@ -390,6 +697,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
+        DatabaseManager.inicializar();
         java.awt.EventQueue.invokeLater(() -> new VentanaPrincipal().setVisible(true));
     }
 
@@ -406,6 +714,23 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btnEliminarInscripcion;
     private javax.swing.JButton btnEliminarTorneo;
     private javax.swing.JButton btnQuitarJugador;
+    private javax.swing.JMenuItem itemAcercaDe;
+    private javax.swing.JMenuItem itemCatalogos;
+    private javax.swing.JMenuItem itemEditar;
+    private javax.swing.JMenuItem itemEliminar;
+    private javax.swing.JMenuItem itemExportarCSV;
+    private javax.swing.JMenuItem itemNuevo;
+    private javax.swing.JMenuItem itemPopupEditarEquipo;
+    private javax.swing.JMenuItem itemPopupEditarInscripciones;
+    private javax.swing.JMenuItem itemPopupEditarJugadores;
+    private javax.swing.JMenuItem itemPopupEditarTorneos;
+    private javax.swing.JMenuItem itemPopupEliminarEquipo;
+    private javax.swing.JMenuItem itemPopupEliminarInscripciones;
+    private javax.swing.JMenuItem itemPopupEliminarJugadores;
+    private javax.swing.JMenuItem itemPopupEliminarTorneos;
+    private javax.swing.JMenuItem itemSalir;
+    private javax.swing.JMenuItem itemTemaClaro;
+    private javax.swing.JMenuItem itemTemaOscuro;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
@@ -413,12 +738,22 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JLabel lblBuscarInscripcion;
     private javax.swing.JLabel lblBuscarTorneo;
+    private javax.swing.JLabel lblEstado;
     private javax.swing.JLabel lblJugadores;
+    private javax.swing.JMenu menuArchivo;
+    private javax.swing.JMenu menuAyuda;
+    private javax.swing.JMenu menuEdicion;
+    private javax.swing.JMenuBar menuPrincipal;
+    private javax.swing.JMenu menuVer;
     private javax.swing.JPanel pnlEquipos;
     private javax.swing.JPanel pnlInscripciones;
     private javax.swing.JPanel pnlJugadores;
     private javax.swing.JPanel pnlListaEquipos;
     private javax.swing.JPanel pnlTorneos;
+    private javax.swing.JPopupMenu popupEquipos;
+    private javax.swing.JPopupMenu popupInscripciones;
+    private javax.swing.JPopupMenu popupJugadores;
+    private javax.swing.JPopupMenu popupTorneos;
     private javax.swing.JSplitPane splitEquipos;
     private javax.swing.JTabbedPane tabPrincipal;
     private javax.swing.JTable tblEquipos;
