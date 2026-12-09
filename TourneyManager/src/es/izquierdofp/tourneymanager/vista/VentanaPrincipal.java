@@ -261,7 +261,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                     .addComponent(btnAnadirTorneo)
                     .addComponent(btnEditarTorneo)
                     .addComponent(btnEliminarTorneo))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(286, Short.MAX_VALUE))
         );
 
         tabPrincipal.addTab("Torneos", pnlTorneos);
@@ -326,21 +326,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                     .addComponent(btnAnadirInscripcion)
                     .addComponent(btnEditarInscripcion)
                     .addComponent(btnEliminarInscripcion))
-                .addGap(0, 29, Short.MAX_VALUE))
+                .addGap(0, 286, Short.MAX_VALUE))
         );
 
         tabPrincipal.addTab("Inscripciones", pnlInscripciones);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tabPrincipal)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tabPrincipal, javax.swing.GroupLayout.DEFAULT_SIZE, 443, Short.MAX_VALUE)
-        );
+        getContentPane().add(tabPrincipal, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
