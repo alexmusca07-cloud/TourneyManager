@@ -8,6 +8,59 @@ package es.izquierdofp.tourneymanager.vista;
  *
  * @author adria
  */
-public class TorneoTableModel {
-    
+import es.izquierdofp.tourneymanager.modelo.Torneo;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.table.AbstractTableModel;
+
+public class TorneoTableModel extends AbstractTableModel {
+
+    private String[] columnas = {"ID", "Nombre", "Juego", "Fecha", "Premio", "Online"};
+    private ArrayList<Torneo> torneos = new ArrayList<>();
+
+    @Override
+    public int getRowCount() {
+        return torneos.size();
+    }
+
+    @Override
+    public int getColumnCount() {
+        return columnas.length;
+    }
+
+    @Override
+    public String getColumnName(int columna) {
+        return columnas[columna];
+    }
+
+    @Override
+    public Object getValueAt(int fila, int columna) {
+        Torneo torneo = torneos.get(fila);
+
+        switch (columna) {
+            case 0:
+                return torneo.getId();
+            case 1:
+                return torneo.getNombre();
+            case 2:
+                return torneo.getJuegoId();
+            case 3:
+                return torneo.getFecha();
+            case 4:
+                return torneo.getPremio();
+            case 5:
+                return torneo.isOnline();
+            default:
+                return null;
+        }
+    }
+
+    public void setTorneos(List<Torneo> torneos) {
+        this.torneos = new ArrayList<>(torneos);
+        fireTableDataChanged();
+    }
+
+    public Torneo getTorneoAt(int fila) {
+        return torneos.get(fila);
+    }
 }

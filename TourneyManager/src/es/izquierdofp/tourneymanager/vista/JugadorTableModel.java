@@ -8,6 +8,59 @@ package es.izquierdofp.tourneymanager.vista;
  *
  * @author adria
  */
-public class JugadorTableModel {
-    
+import es.izquierdofp.tourneymanager.modelo.Jugador;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.table.AbstractTableModel;
+
+public class JugadorTableModel extends AbstractTableModel {
+
+    private String[] columnas = {"ID", "Nick", "Nombre", "Edad", "Equipo", "Rol"};
+    private ArrayList<Jugador> jugadores = new ArrayList<>();
+
+    @Override
+    public int getRowCount() {
+        return jugadores.size();
+    }
+
+    @Override
+    public int getColumnCount() {
+        return columnas.length;
+    }
+
+    @Override
+    public String getColumnName(int columna) {
+        return columnas[columna];
+    }
+
+    @Override
+    public Object getValueAt(int fila, int columna) {
+        Jugador jugador = jugadores.get(fila);
+
+        switch (columna) {
+            case 0:
+                return jugador.getId();
+            case 1:
+                return jugador.getNick();
+            case 2:
+                return jugador.getNombre();
+            case 3:
+                return jugador.getEdad();
+            case 4:
+                return jugador.getEquipoId();
+            case 5:
+                return jugador.getRolId();
+            default:
+                return null;
+        }
+    }
+
+    public void setJugadores(List<Jugador> jugadores) {
+        this.jugadores = new ArrayList<>(jugadores);
+        fireTableDataChanged();
+    }
+
+    public Jugador getJugadorAt(int fila) {
+        return jugadores.get(fila);
+    }
 }
