@@ -4,12 +4,18 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.RolDAO;
+import es.izquierdofp.tourneymanager.modelo.Rol;
+import java.util.List;
+
 /**
  *
  * @author AlexG
  */
 public class DialogoJugador extends javax.swing.JDialog {
-    
+
+    private int equipoId;
+    private List<Rol> roles;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoJugador.class.getName());
 
     /**
@@ -18,6 +24,22 @@ public class DialogoJugador extends javax.swing.JDialog {
     public DialogoJugador(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+    }
+
+    public DialogoJugador(java.awt.Frame parent, int equipoId) {
+        this(parent, true);
+        this.equipoId = equipoId;
+        cargarRoles();
+        setLocationRelativeTo(parent);
+    }
+
+    private void cargarRoles() {
+        cmbRol.removeAllItems();
+        roles = new RolDAO().listar();
+        for (Rol rol : roles) {
+            cmbRol.addItem(rol.getNombre());
+        }
+        cmbRol.setSelectedIndex(-1);
     }
 
     /**
