@@ -4,12 +4,21 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.JuegoDAO;
+import es.izquierdofp.tourneymanager.datos.RolDAO;
+import es.izquierdofp.tourneymanager.modelo.Juego;
+import es.izquierdofp.tourneymanager.modelo.Rol;
+import java.util.List;
+import javax.swing.DefaultListModel;
+
 /**
  *
  * @author AlexG
  */
 public class DialogoCatalogos extends javax.swing.JDialog {
-    
+
+    private List<Juego> juegos;
+    private List<Rol> roles;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoCatalogos.class.getName());
 
     /**
@@ -18,6 +27,26 @@ public class DialogoCatalogos extends javax.swing.JDialog {
     public DialogoCatalogos(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        cargarJuegos();
+        cargarRoles();
+    }
+
+    private void cargarJuegos() {
+        juegos = new JuegoDAO().listar();
+        DefaultListModel<String> modelo = new DefaultListModel<>();
+        for (Juego juego : juegos) {
+            modelo.addElement(juego.getNombre());
+        }
+        listaJuegos.setModel(modelo);
+    }
+
+    private void cargarRoles() {
+        roles = new RolDAO().listar();
+        DefaultListModel<String> modelo = new DefaultListModel<>();
+        for (Rol rol : roles) {
+            modelo.addElement(rol.getNombre());
+        }
+        listaRoles.setModel(modelo);
     }
 
     /**
