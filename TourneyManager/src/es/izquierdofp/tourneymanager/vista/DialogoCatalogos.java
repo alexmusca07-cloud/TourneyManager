@@ -5,9 +5,13 @@
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.JuegoDAO;
+import es.izquierdofp.tourneymanager.datos.JugadorDAO;
 import es.izquierdofp.tourneymanager.datos.RolDAO;
+import es.izquierdofp.tourneymanager.datos.TorneoDAO;
 import es.izquierdofp.tourneymanager.modelo.Juego;
+import es.izquierdofp.tourneymanager.modelo.Jugador;
 import es.izquierdofp.tourneymanager.modelo.Rol;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
 import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
@@ -34,6 +38,9 @@ public class DialogoCatalogos extends javax.swing.JDialog {
         btnRenombrarJuego.addActionListener(e -> renombrarJuego());
         btnAnadirRol.addActionListener(e -> anadirRol());
         btnRenombrarRol.addActionListener(e -> renombrarRol());
+        btnEliminarJuego.addActionListener(e -> eliminarJuego());
+        btnEliminarRol.addActionListener(e -> eliminarRol());
+        btnCerrar.addActionListener(e -> dispose());
     }
 
     private void cargarJuegos() {
@@ -140,6 +147,64 @@ public class DialogoCatalogos extends javax.swing.JDialog {
         if (!new RolDAO().actualizar(rol)) {
             JOptionPane.showMessageDialog(this, "No se ha podido renombrar el rol. Comprueba que el nombre no esté repetido.",
                     "Error al renombrar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarRoles();
+    }
+
+    private void eliminarJuego() {
+        int indice = listaJuegos.getSelectedIndex();
+        if (indice < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un videojuego.",
+                    "Sin selección", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Juego juego = juegos.get(indice);
+        for (Torneo torneo : new TorneoDAO().listar()) {
+            if (torneo.getJuegoId() == juego.getId()) {
+                JOptionPane.showMessageDialog(this, "No se puede eliminar: hay torneos que utilizan este videojuego.",
+                        "Videojuego en uso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el videojuego " + juego.getNombre() + "?", "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (!new JuegoDAO().eliminar(juego.getId())) {
+            JOptionPane.showMessageDialog(this, "No se ha podido eliminar el videojuego. Puede estar en uso.",
+                    "Error al eliminar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarJuegos();
+    }
+
+    private void eliminarRol() {
+        int indice = listaRoles.getSelectedIndex();
+        if (indice < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un rol.",
+                    "Sin selección", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Rol rol = roles.get(indice);
+        for (Jugador jugador : new JugadorDAO().listar()) {
+            if (jugador.getRolId() == rol.getId()) {
+                JOptionPane.showMessageDialog(this, "No se puede eliminar: hay jugadores que utilizan este rol.",
+                        "Rol en uso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el rol " + rol.getNombre() + "?", "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (!new RolDAO().eliminar(rol.getId())) {
+            JOptionPane.showMessageDialog(this, "No se ha podido eliminar el rol. Puede estar en uso.",
+                    "Error al eliminar", JOptionPane.ERROR_MESSAGE);
             return;
         }
         cargarRoles();
