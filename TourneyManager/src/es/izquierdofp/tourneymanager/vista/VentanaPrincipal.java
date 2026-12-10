@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package es.izquierdofp.tourneymanager.vista;
+
 import es.izquierdofp.tourneymanager.datos.DatabaseManager;
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
 import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
@@ -18,16 +19,13 @@ import es.izquierdofp.tourneymanager.vista.JugadorTableModel;
 import es.izquierdofp.tourneymanager.vista.TorneoTableModel;
 import javax.swing.JOptionPane;
 import javax.swing.event.ListSelectionEvent;
-import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.ImageIcon;
-import javax.swing.JLabel;
-import java.awt.Image;
+
 /**
  *
  * @author AlexG
  */
 public class VentanaPrincipal extends javax.swing.JFrame {
+
     private EquipoTableModel modeloEquipos = new EquipoTableModel();
     private JugadorTableModel modeloJugadores = new JugadorTableModel();
     private TorneoTableModel modeloTorneos = new TorneoTableModel();
@@ -52,9 +50,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         cargarTorneos();
         cargarInscripciones();
         tblEquipos.getSelectionModel().addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting()) {
-            cargarJugadores();
-        }
+            if (!e.getValueIsAdjusting()) {
+                cargarJugadores();
+            }
         });
     }
 
@@ -519,30 +517,30 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-    
+
     private void cargarEquipos() {
-    java.util.List<Equipo> equipos = equipoDAO.listar();
+        java.util.List<Equipo> equipos = equipoDAO.listar();
 
-    System.out.println("Equipos encontrados: " + equipos.size());
+        System.out.println("Equipos encontrados: " + equipos.size());
 
-    modeloEquipos.setEquipos(equipos);
+        modeloEquipos.setEquipos(equipos);
     }
+
     private void cargarJugadores() {
-    int fila = tblEquipos.getSelectedRow();
-    
-    
-    if (fila != -1) {
-        int id = modeloEquipos.getEquipoAt(fila).getId();
-        modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(id));
+        int fila = tblEquipos.getSelectedRow();
+
+        if (fila != -1) {
+            int id = modeloEquipos.getEquipoAt(fila).getId();
+            modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(id));
+        }
     }
-}
-    
+
     private void cargarTorneos() {
-    modeloTorneos.setTorneos(torneoDAO.listar());
+        modeloTorneos.setTorneos(torneoDAO.listar());
     }
-    
+
     private void cargarInscripciones() {
-    modeloInscripciones.setInscripciones(inscripcionDAO.listar());
+        modeloInscripciones.setInscripciones(inscripcionDAO.listar());
     }
     private void btnQuitarJugadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarJugadorActionPerformed
         int fila = tblJugadores.getSelectedRow();
@@ -577,10 +575,16 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void btnEliminarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarEquipoActionPerformed
         int fila = tblEquipos.getSelectedRow();
         if (fila != -1) {
-        int id = modeloEquipos.getEquipoAt(fila).getId();
-        equipoDAO.eliminar(id);
-        cargarEquipos();
-        modeloJugadores.setJugadores(new java.util.ArrayList<>());
+            int id = modeloEquipos.getEquipoAt(fila).getId();
+            int opcion = JOptionPane.showConfirmDialog(this,
+                    "¿Eliminar el equipo seleccionado?", "Confirmar borrado",
+                    JOptionPane.YES_NO_OPTION);
+            if (opcion != JOptionPane.YES_OPTION) {
+                return;
+            }
+            equipoDAO.eliminar(id);
+            cargarEquipos();
+            modeloJugadores.setJugadores(new java.util.ArrayList<>());
         }
     }//GEN-LAST:event_btnEliminarEquipoActionPerformed
 
@@ -638,7 +642,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_itemSalirActionPerformed
 
     private void itemAcercaDeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemAcercaDeActionPerformed
-        
+
     }//GEN-LAST:event_itemAcercaDeActionPerformed
 
     private void itemNuevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemNuevoActionPerformed
@@ -650,7 +654,8 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_itemEditarActionPerformed
 
     private void itemCatalogosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemCatalogosActionPerformed
-        // TODO add your handling code here:
+        DialogoCatalogos dialogo = new DialogoCatalogos(this, true);
+        dialogo.setVisible(true);
     }//GEN-LAST:event_itemCatalogosActionPerformed
 
     private void itemPopupEditarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarEquipoActionPerformed
@@ -686,66 +691,25 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_itemPopupEliminarInscripcionesActionPerformed
 
     private void btnAnadirEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirEquipoActionPerformed
-    Equipo equipo = new Equipo();
-
-    String nombre = JOptionPane.showInputDialog(this, "Nombre del equipo:");
-    String ciudad = JOptionPane.showInputDialog(this, "Ciudad:");
-    String año = JOptionPane.showInputDialog(this, "Año de fundación:");
-
-    if (nombre != null && ciudad != null && año != null) {
-        equipo.setNombre(nombre);
-        equipo.setCiudad(ciudad);
-        equipo.setFundacion(Integer.parseInt(año));
-
-        JFileChooser selector = new JFileChooser();
-        selector.setDialogTitle("Seleccionar logo");
-        selector.setFileFilter(new FileNameExtensionFilter("Imagenes", "jpg", "png", "jpeg"));
-
-        if (selector.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            String ruta = selector.getSelectedFile().getAbsolutePath();
-
-            ImageIcon imagen = new ImageIcon(ruta);
-            Image imagenEscalada = imagen.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
-
-            JLabel vistaPrevia = new JLabel(new ImageIcon(imagenEscalada));
-
-            int opcion = JOptionPane.showConfirmDialog(this, vistaPrevia, "Vista previa del logo", JOptionPane.YES_NO_OPTION);
-
-            if (opcion == JOptionPane.YES_OPTION) {
-                equipo.setLogo(ruta);
-            } else {
-                equipo.setLogo("");
-            }
-        } else {
-            equipo.setLogo("");
-        }
-
-        equipoDAO.insertar(equipo);
-        cargarEquipos();
+        DialogoEquipo dialogo = new DialogoEquipo(this, null);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            cargarEquipos();
         }
     }//GEN-LAST:event_btnAnadirEquipoActionPerformed
 
     private void btnEditarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarEquipoActionPerformed
         int fila = tblEquipos.getSelectedRow();
-        if (fila != -1) {
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un equipo.");
+            return;
+        }
         Equipo equipo = modeloEquipos.getEquipoAt(fila);
-
-        String nombre = JOptionPane.showInputDialog(this, "Nombre:", equipo.getNombre());
-        String ciudad = JOptionPane.showInputDialog(this, "Ciudad:", equipo.getCiudad());
-        String año = JOptionPane.showInputDialog(this, "Fundación:", equipo.getFundacion());
-        if (nombre != null && ciudad != null && año != null) {
-            equipo.setNombre(nombre);
-            equipo.setCiudad(ciudad);
-            equipo.setFundacion(Integer.parseInt(año));
-            JFileChooser selector = new JFileChooser();
-            selector.setFileFilter(new FileNameExtensionFilter("Imagenes", "jpg", "png", "jpeg"));
-            if (selector.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                equipo.setLogo(selector.getSelectedFile().getAbsolutePath());
-            }
-            equipoDAO.actualizar(equipo);
+        DialogoEquipo dialogo = new DialogoEquipo(this, equipo);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
             cargarEquipos();
         }
-    }
     }//GEN-LAST:event_btnEditarEquipoActionPerformed
 
     private void btnAnadirJugadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirJugadorActionPerformed
