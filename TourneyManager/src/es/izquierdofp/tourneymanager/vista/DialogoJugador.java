@@ -20,6 +20,8 @@ import javax.swing.JOptionPane;
 public class DialogoJugador extends javax.swing.JDialog {
 
     private int equipoId;
+    private Jugador jugador;
+    private boolean guardado;
     private List<Rol> roles;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoJugador.class.getName());
 
@@ -29,6 +31,7 @@ public class DialogoJugador extends javax.swing.JDialog {
     public DialogoJugador(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        btnCancelar.addActionListener(e -> dispose());
     }
 
     public DialogoJugador(java.awt.Frame parent, int equipoId) {
@@ -37,6 +40,25 @@ public class DialogoJugador extends javax.swing.JDialog {
         cargarRoles();
         btnGuardar.addActionListener(e -> guardarJugador());
         setLocationRelativeTo(parent);
+    }
+
+    public DialogoJugador(java.awt.Frame parent, Jugador jugador) {
+        this(parent, jugador.getEquipoId());
+        this.jugador = jugador;
+        setTitle("Editar jugador");
+        txtNick.setText(jugador.getNick());
+        txtNombre.setText(jugador.getNombre());
+        spnEdad.setValue(jugador.getEdad());
+        for (int i = 0; i < roles.size(); i++) {
+            if (roles.get(i).getId() == jugador.getRolId()) {
+                cmbRol.setSelectedIndex(i);
+                break;
+            }
+        }
+    }
+
+    public boolean isGuardado() {
+        return guardado;
     }
 
     private void cargarRoles() {
@@ -100,13 +122,14 @@ public class DialogoJugador extends javax.swing.JDialog {
         }
 
         JugadorDAO dao = new JugadorDAO();
-        if (dao.listarPorEquipo(equipoId).size() >= 7) {
+        if (jugador == null && dao.listarPorEquipo(equipoId).size() >= 7) {
             JOptionPane.showMessageDialog(this, "El equipo ya tiene 7 jugadores.",
                     "Equipo completo", JOptionPane.WARNING_MESSAGE);
             return;
         }
         for (Jugador existente : dao.listar()) {
-            if (existente.getNick().equals(nick)) {
+            if (existente.getNick().equals(nick)
+                    && (jugador == null || existente.getId() != jugador.getId())) {
                 JOptionPane.showMessageDialog(this, "Ya existe un jugador con ese nick.",
                         "Nick repetido", JOptionPane.WARNING_MESSAGE);
                 txtNick.requestFocusInWindow();
@@ -114,18 +137,24 @@ public class DialogoJugador extends javax.swing.JDialog {
             }
         }
 
-        Jugador jugador = new Jugador();
-        jugador.setEquipoId(equipoId);
-        jugador.setRolId(rolId);
-        jugador.setNick(nick);
-        jugador.setNombre(nombre);
-        jugador.setEdad(edad);
+        Jugador datos = new Jugador();
+        if (jugador != null) {
+            datos.setId(jugador.getId());
+        }
+        datos.setEquipoId(equipoId);
+        datos.setRolId(rolId);
+        datos.setNick(nick);
+        datos.setNombre(nombre);
+        datos.setEdad(edad);
 
-        if (dao.insertar(jugador) <= 0) {
+        boolean correcto = jugador == null ? dao.insertar(datos) > 0 : dao.actualizar(datos);
+        if (!correcto) {
             JOptionPane.showMessageDialog(this, "No se ha podido guardar el jugador.",
                     "Error al guardar", JOptionPane.ERROR_MESSAGE);
             return;
         }
+        jugador = datos;
+        guardado = true;
         dispose();
     }
 
