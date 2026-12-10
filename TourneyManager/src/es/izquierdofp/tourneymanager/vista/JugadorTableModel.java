@@ -10,13 +10,17 @@ package es.izquierdofp.tourneymanager.vista;
  */
 import es.izquierdofp.tourneymanager.modelo.Jugador;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.table.AbstractTableModel;
 
 public class JugadorTableModel extends AbstractTableModel {
 
     private String[] columnas = {"ID", "Nick", "Nombre", "Edad", "Equipo", "Rol"};
     private ArrayList<Jugador> jugadores = new ArrayList<>();
+    private Map<Integer, String> nombresEquipos = new HashMap<>();
+    private Map<Integer, String> nombresRoles = new HashMap<>();
 
     @Override
     public int getRowCount() {
@@ -34,6 +38,11 @@ public class JugadorTableModel extends AbstractTableModel {
     }
 
     @Override
+    public Class<?> getColumnClass(int columna) {
+        return String.class;
+    }
+
+    @Override
     public Object getValueAt(int fila, int columna) {
         Jugador jugador = jugadores.get(fila);
 
@@ -47,12 +56,17 @@ public class JugadorTableModel extends AbstractTableModel {
             case 3:
                 return jugador.getEdad();
             case 4:
-                return jugador.getEquipoId();
+                return nombresEquipos.getOrDefault(jugador.getEquipoId(), String.valueOf(jugador.getEquipoId()));
             case 5:
-                return jugador.getRolId();
+                return nombresRoles.getOrDefault(jugador.getRolId(), String.valueOf(jugador.getRolId()));
             default:
                 return null;
         }
+    }
+
+    public void setNombres(Map<Integer, String> nombresEquipos, Map<Integer, String> nombresRoles) {
+        this.nombresEquipos = nombresEquipos;
+        this.nombresRoles = nombresRoles;
     }
 
     public void setJugadores(List<Jugador> jugadores) {

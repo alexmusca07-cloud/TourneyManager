@@ -10,13 +10,16 @@ package es.izquierdofp.tourneymanager.vista;
  */
 import es.izquierdofp.tourneymanager.modelo.Torneo;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.table.AbstractTableModel;
 
 public class TorneoTableModel extends AbstractTableModel {
 
     private String[] columnas = {"ID", "Nombre", "Juego", "Fecha", "Premio", "Online"};
     private ArrayList<Torneo> torneos = new ArrayList<>();
+    private Map<Integer, String> nombresJuegos = new HashMap<>();
 
     @Override
     public int getRowCount() {
@@ -34,6 +37,14 @@ public class TorneoTableModel extends AbstractTableModel {
     }
 
     @Override
+    public Class<?> getColumnClass(int columna) {
+        if (columna == 5) {
+            return Boolean.class;
+        }
+        return String.class;
+    }
+
+    @Override
     public Object getValueAt(int fila, int columna) {
         Torneo torneo = torneos.get(fila);
 
@@ -43,7 +54,7 @@ public class TorneoTableModel extends AbstractTableModel {
             case 1:
                 return torneo.getNombre();
             case 2:
-                return torneo.getJuegoId();
+                return nombresJuegos.getOrDefault(torneo.getJuegoId(), String.valueOf(torneo.getJuegoId()));
             case 3:
                 return torneo.getFecha();
             case 4:
@@ -53,6 +64,10 @@ public class TorneoTableModel extends AbstractTableModel {
             default:
                 return null;
         }
+    }
+
+    public void setNombresJuegos(Map<Integer, String> nombresJuegos) {
+        this.nombresJuegos = nombresJuegos;
     }
 
     public void setTorneos(List<Torneo> torneos) {
