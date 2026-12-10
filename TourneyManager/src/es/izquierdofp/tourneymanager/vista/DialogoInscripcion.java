@@ -11,6 +11,7 @@ import es.izquierdofp.tourneymanager.modelo.Equipo;
 import es.izquierdofp.tourneymanager.modelo.Inscripcion;
 import es.izquierdofp.tourneymanager.modelo.Torneo;
 import java.text.ParseException;
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -21,6 +22,8 @@ public class DialogoInscripcion extends javax.swing.JDialog {
 
     private Inscripcion inscripcion;
     private boolean guardado;
+    private List<Equipo> equipos;
+    private List<Torneo> torneos;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoInscripcion.class.getName());
 
     /**
@@ -43,13 +46,17 @@ public class DialogoInscripcion extends javax.swing.JDialog {
 
         if (inscripcion != null) {
             setTitle("Editar inscripción");
-            Equipo equipo = new EquipoDAO().obtener(inscripcion.getEquipoId());
-            Torneo torneo = new TorneoDAO().obtener(inscripcion.getTorneoId());
-            if (equipo != null) {
-                cmbEquipo.setSelectedItem(equipo.getNombre());
+            for (int i = 0; i < equipos.size(); i++) {
+                if (equipos.get(i).getId() == inscripcion.getEquipoId()) {
+                    cmbEquipo.setSelectedIndex(i);
+                    break;
+                }
             }
-            if (torneo != null) {
-                cmbTorneo.setSelectedItem(torneo.getNombre());
+            for (int i = 0; i < torneos.size(); i++) {
+                if (torneos.get(i).getId() == inscripcion.getTorneoId()) {
+                    cmbTorneo.setSelectedIndex(i);
+                    break;
+                }
             }
             chkSinJugar.setSelected(inscripcion.getPosicion() == null);
             if (inscripcion.getPosicion() != null) {
@@ -70,7 +77,8 @@ public class DialogoInscripcion extends javax.swing.JDialog {
 
     private void cargarEquipos() {
         cmbEquipo.removeAllItems();
-        for (Equipo equipo : new EquipoDAO().listar()) {
+        equipos = new EquipoDAO().listar();
+        for (Equipo equipo : equipos) {
             cmbEquipo.addItem(equipo.getNombre());
         }
         cmbEquipo.setSelectedIndex(-1);
@@ -78,36 +86,27 @@ public class DialogoInscripcion extends javax.swing.JDialog {
 
     private void cargarTorneos() {
         cmbTorneo.removeAllItems();
-        for (Torneo torneo : new TorneoDAO().listar()) {
-            cmbTorneo.addItem(torneo.getNombre());
+        torneos = new TorneoDAO().listar();
+        for (Torneo torneo : torneos) {
+            cmbTorneo.addItem(torneo.getNombre() + " (" + torneo.getFecha()
+                    + ", ID " + torneo.getId() + ")");
         }
         cmbTorneo.setSelectedIndex(-1);
     }
 
     private void guardarInscripcion() {
-        String nombreEquipo = (String) cmbEquipo.getSelectedItem();
-        String nombreTorneo = (String) cmbTorneo.getSelectedItem();
-        if (nombreEquipo == null || nombreTorneo == null) {
+        int indiceEquipo = cmbEquipo.getSelectedIndex();
+        int indiceTorneo = cmbTorneo.getSelectedIndex();
+        if (indiceEquipo < 0 || indiceTorneo < 0) {
             JOptionPane.showMessageDialog(this, "Selecciona un equipo y un torneo.",
                     "Datos incompletos", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int equipoId = -1;
-        for (Equipo equipo : new EquipoDAO().listar()) {
-            if (equipo.getNombre().equals(nombreEquipo)) {
-                equipoId = equipo.getId();
-                break;
-            }
-        }
-        int torneoId = -1;
-        for (Torneo torneo : new TorneoDAO().listar()) {
-            if (torneo.getNombre().equals(nombreTorneo)) {
-                torneoId = torneo.getId();
-                break;
-            }
-        }
-        if (equipoId == -1 || torneoId == -1) {
+        int equipoId = equipos.get(indiceEquipo).getId();
+        int torneoId = torneos.get(indiceTorneo).getId();
+        if (new EquipoDAO().obtener(equipoId) == null
+                || new TorneoDAO().obtener(torneoId) == null) {
             JOptionPane.showMessageDialog(this, "El equipo o el torneo ya no está disponible.",
                     "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
             return;
