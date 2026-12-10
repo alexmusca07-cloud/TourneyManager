@@ -8,8 +8,14 @@ package es.izquierdofp.tourneymanager.vista;
  *
  * @author AlexG
  */
+import es.izquierdofp.tourneymanager.datos.JuegoDAO;
+import es.izquierdofp.tourneymanager.modelo.Juego;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
+
 public class DialogoTorneo extends javax.swing.JDialog {
-    
+
+    private Torneo torneo;
+    private boolean guardado = false;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoTorneo.class.getName());
 
     /**
@@ -18,6 +24,50 @@ public class DialogoTorneo extends javax.swing.JDialog {
     public DialogoTorneo(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+    }
+
+    public DialogoTorneo(java.awt.Frame parent, Torneo torneo) {
+        this(parent, true);
+        this.torneo = torneo;
+
+        cargarJuegos();
+
+        if (torneo != null) {
+            setTitle("Editar torneo");
+            cargarTorneo();
+        }
+
+        setLocationRelativeTo(parent);
+    }
+
+    private void cargarJuegos() {
+        cmbJuego.removeAllItems();
+
+        JuegoDAO juegoDAO = new JuegoDAO();
+
+        for (Juego juego : juegoDAO.listar()) {
+            cmbJuego.addItem(juego.getNombre());
+        }
+
+        cmbJuego.setSelectedIndex(-1);
+    }
+
+    private void cargarTorneo() {
+        txtNombre.setText(torneo.getNombre());
+        txtFecha.setText(torneo.getFecha());
+        spnPremio.setValue(torneo.getPremio());
+        chkOnline.setSelected(torneo.isOnline());
+
+        JuegoDAO juegoDAO = new JuegoDAO();
+        Juego juego = juegoDAO.obtener(torneo.getJuegoId());
+
+        if (juego != null) {
+            cmbJuego.setSelectedItem(juego.getNombre());
+        }
+    }
+
+    public boolean isGuardado() {
+        return guardado;
     }
 
     /**
