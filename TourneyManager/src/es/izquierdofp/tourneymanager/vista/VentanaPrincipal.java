@@ -73,6 +73,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         cargarTorneos();
         cargarInscripciones();
         actualizarBarraEstado();
+        new javax.swing.Timer(60_000, e -> actualizarBarraEstado()).start();
 
         tblEquipos.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
