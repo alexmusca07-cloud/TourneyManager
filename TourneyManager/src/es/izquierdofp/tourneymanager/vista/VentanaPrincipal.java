@@ -1,11 +1,8 @@
 package es.izquierdofp.tourneymanager.vista;
 
-<<<<<<< HEAD
-=======
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
 import es.izquierdofp.tourneymanager.datos.DatabaseManager;
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
 import es.izquierdofp.tourneymanager.datos.EstadisticasDAO;
@@ -20,19 +17,6 @@ import es.izquierdofp.tourneymanager.modelo.Juego;
 import es.izquierdofp.tourneymanager.modelo.Jugador;
 import es.izquierdofp.tourneymanager.modelo.Rol;
 import es.izquierdofp.tourneymanager.modelo.Torneo;
-<<<<<<< HEAD
-import es.izquierdofp.tourneymanager.vista.EquipoTableModel;
-import es.izquierdofp.tourneymanager.vista.InscripcionTableModel;
-import es.izquierdofp.tourneymanager.vista.JugadorTableModel;
-import es.izquierdofp.tourneymanager.vista.TorneoTableModel;
-import javax.swing.JOptionPane;
-import javax.swing.event.ListSelectionEvent;
-
-/**
- *
- * @author AlexG
- */
-=======
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.BufferedWriter;
@@ -55,7 +39,6 @@ import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.TableRowSorter;
 
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
 public class VentanaPrincipal extends javax.swing.JFrame {
 
     private EquipoTableModel modeloEquipos = new EquipoTableModel();
@@ -572,14 +555,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-<<<<<<< HEAD
-    private void cargarEquipos() {
-        java.util.List<Equipo> equipos = equipoDAO.listar();
-
-        System.out.println("Equipos encontrados: " + equipos.size());
-
-        modeloEquipos.setEquipos(equipos);
-=======
     private void instalarClicDerecho(JTable tabla) {
         tabla.addMouseListener(new MouseAdapter() {
             private void seleccionar(MouseEvent e) {
@@ -668,17 +643,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         java.util.List<Equipo> equipos = equipoDAO.listar();
         modeloEquipos.setEquipos(equipos);
         cargarJugadores();
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
     }
 
     private void cargarJugadores() {
         int fila = tblEquipos.getSelectedRow();
-<<<<<<< HEAD
-
-        if (fila != -1) {
-            int id = modeloEquipos.getEquipoAt(fila).getId();
-            modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(id));
-=======
         if (fila != -1) {
             int filaModelo = tblEquipos.convertRowIndexToModel(fila);
             int id = modeloEquipos.getEquipoAt(filaModelo).getId();
@@ -686,23 +654,16 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(id));
         } else {
             modeloJugadores.setJugadores(new ArrayList<>());
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
         }
     }
 
     private void cargarTorneos() {
-<<<<<<< HEAD
-=======
         modeloTorneos.setNombresJuegos(mapaJuegos());
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
         modeloTorneos.setTorneos(torneoDAO.listar());
     }
 
     private void cargarInscripciones() {
-<<<<<<< HEAD
-=======
         modeloInscripciones.setNombres(mapaEquipos(), mapaTorneos());
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
         modeloInscripciones.setInscripciones(inscripcionDAO.listar());
     }
 
@@ -750,18 +711,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void btnEliminarEquipoActionPerformed(java.awt.event.ActionEvent evt) {
         int fila = tblEquipos.getSelectedRow();
         if (fila != -1) {
-<<<<<<< HEAD
-            int id = modeloEquipos.getEquipoAt(fila).getId();
-            int opcion = JOptionPane.showConfirmDialog(this,
-                    "¿Eliminar el equipo seleccionado?", "Confirmar borrado",
-                    JOptionPane.YES_NO_OPTION);
-            if (opcion != JOptionPane.YES_OPTION) {
-                return;
-            }
-            equipoDAO.eliminar(id);
-            cargarEquipos();
-            modeloJugadores.setJugadores(new java.util.ArrayList<>());
-=======
             int filaModelo = tblEquipos.convertRowIndexToModel(fila);
             Equipo equipo = modeloEquipos.getEquipoAt(filaModelo);
             int opcion = JOptionPane.showConfirmDialog(this,
@@ -775,7 +724,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             }
         } else {
             JOptionPane.showMessageDialog(this, "Selecciona un equipo.");
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
         }
     }
 
@@ -827,89 +775,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         dialogo.setVisible(true);
         if (dialogo.isGuardado()) {
             cargarInscripciones();
-<<<<<<< HEAD
-        }
-    }//GEN-LAST:event_btnAnadirInscripcionActionPerformed
-
-    private void itemSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemSalirActionPerformed
-        System.exit(0);
-    }//GEN-LAST:event_itemSalirActionPerformed
-
-    private void itemAcercaDeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemAcercaDeActionPerformed
-
-    }//GEN-LAST:event_itemAcercaDeActionPerformed
-
-    private void itemNuevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemNuevoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemNuevoActionPerformed
-
-    private void itemEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemEditarActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemEditarActionPerformed
-
-    private void itemCatalogosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemCatalogosActionPerformed
-        DialogoCatalogos dialogo = new DialogoCatalogos(this, true);
-        dialogo.setVisible(true);
-    }//GEN-LAST:event_itemCatalogosActionPerformed
-
-    private void itemPopupEditarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarEquipoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEditarEquipoActionPerformed
-
-    private void itemPopupEliminarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarEquipoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEliminarEquipoActionPerformed
-
-    private void itemPopupEditarJugadoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarJugadoresActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEditarJugadoresActionPerformed
-
-    private void itemPopupEliminarJugadoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarJugadoresActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEliminarJugadoresActionPerformed
-
-    private void itemPopupEditarTorneosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarTorneosActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEditarTorneosActionPerformed
-
-    private void itemPopupEliminarTorneosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarTorneosActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEliminarTorneosActionPerformed
-
-    private void itemPopupEditarInscripcionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEditarInscripcionesActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEditarInscripcionesActionPerformed
-
-    private void itemPopupEliminarInscripcionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemPopupEliminarInscripcionesActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_itemPopupEliminarInscripcionesActionPerformed
-
-    private void btnAnadirEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirEquipoActionPerformed
-        DialogoEquipo dialogo = new DialogoEquipo(this, null);
-        dialogo.setVisible(true);
-        if (dialogo.isGuardado()) {
-            cargarEquipos();
-        }
-    }//GEN-LAST:event_btnAnadirEquipoActionPerformed
-
-    private void btnEditarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarEquipoActionPerformed
-        int fila = tblEquipos.getSelectedRow();
-        if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Selecciona un equipo.");
-            return;
-        }
-        Equipo equipo = modeloEquipos.getEquipoAt(fila);
-        DialogoEquipo dialogo = new DialogoEquipo(this, equipo);
-        dialogo.setVisible(true);
-        if (dialogo.isGuardado()) {
-            cargarEquipos();
-        }
-    }//GEN-LAST:event_btnEditarEquipoActionPerformed
-=======
             actualizarBarraEstado();
         }
     }
->>>>>>> 66ab25a (Hecho los modelos de la tabla y los he ordenado, y he conectado los dialogos)
 
     private void itemSalirActionPerformed(java.awt.event.ActionEvent evt) {
         System.exit(0);
