@@ -4,12 +4,23 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
+import es.izquierdofp.tourneymanager.datos.TorneoDAO;
+import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.modelo.Inscripcion;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
+import java.text.ParseException;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author AlexG
  */
 public class DialogoInscripcion extends javax.swing.JDialog {
 
+    private Inscripcion inscripcion;
+    private boolean guardado;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoInscripcion.class.getName());
 
     /**
@@ -18,6 +29,151 @@ public class DialogoInscripcion extends javax.swing.JDialog {
     public DialogoInscripcion(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        cargarEquipos();
+        cargarTorneos();
+        chkSinJugar.addActionListener(e -> actualizarPosicion());
+        btnCancelar.addActionListener(e -> dispose());
+        btnGuardar.addActionListener(e -> guardarInscripcion());
+        setLocationRelativeTo(parent);
+    }
+
+    public DialogoInscripcion(java.awt.Frame parent, Inscripcion inscripcion) {
+        this(parent, true);
+        this.inscripcion = inscripcion;
+
+        if (inscripcion != null) {
+            setTitle("Editar inscripción");
+            Equipo equipo = new EquipoDAO().obtener(inscripcion.getEquipoId());
+            Torneo torneo = new TorneoDAO().obtener(inscripcion.getTorneoId());
+            if (equipo != null) {
+                cmbEquipo.setSelectedItem(equipo.getNombre());
+            }
+            if (torneo != null) {
+                cmbTorneo.setSelectedItem(torneo.getNombre());
+            }
+            chkSinJugar.setSelected(inscripcion.getPosicion() == null);
+            if (inscripcion.getPosicion() != null) {
+                spnPosicion.setValue(inscripcion.getPosicion());
+            }
+            actualizarPosicion();
+        }
+    }
+
+    public boolean isGuardado() {
+        return guardado;
+    }
+
+    private void actualizarPosicion() {
+        spnPosicion.setEnabled(!chkSinJugar.isSelected());
+        lblPosicion.setEnabled(!chkSinJugar.isSelected());
+    }
+
+    private void cargarEquipos() {
+        cmbEquipo.removeAllItems();
+        for (Equipo equipo : new EquipoDAO().listar()) {
+            cmbEquipo.addItem(equipo.getNombre());
+        }
+        cmbEquipo.setSelectedIndex(-1);
+    }
+
+    private void cargarTorneos() {
+        cmbTorneo.removeAllItems();
+        for (Torneo torneo : new TorneoDAO().listar()) {
+            cmbTorneo.addItem(torneo.getNombre());
+        }
+        cmbTorneo.setSelectedIndex(-1);
+    }
+
+    private void guardarInscripcion() {
+        String nombreEquipo = (String) cmbEquipo.getSelectedItem();
+        String nombreTorneo = (String) cmbTorneo.getSelectedItem();
+        if (nombreEquipo == null || nombreTorneo == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un equipo y un torneo.",
+                    "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int equipoId = -1;
+        for (Equipo equipo : new EquipoDAO().listar()) {
+            if (equipo.getNombre().equals(nombreEquipo)) {
+                equipoId = equipo.getId();
+                break;
+            }
+        }
+        int torneoId = -1;
+        for (Torneo torneo : new TorneoDAO().listar()) {
+            if (torneo.getNombre().equals(nombreTorneo)) {
+                torneoId = torneo.getId();
+                break;
+            }
+        }
+        if (equipoId == -1 || torneoId == -1) {
+            JOptionPane.showMessageDialog(this, "El equipo o el torneo ya no está disponible.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Integer posicion = null;
+        if (!chkSinJugar.isSelected()) {
+            try {
+                spnPosicion.commitEdit();
+            } catch (ParseException e) {
+                JOptionPane.showMessageDialog(this, "Introduce una posición válida.",
+                        "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+                spnPosicion.requestFocusInWindow();
+                return;
+            }
+            posicion = ((Number) spnPosicion.getValue()).intValue();
+            if (posicion < 1) {
+                JOptionPane.showMessageDialog(this, "La posición debe ser mayor que cero.",
+                        "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+
+        InscripcionDAO dao = new InscripcionDAO();
+        int ocupadas = 0;
+        for (Inscripcion existente : dao.listarPorTorneo(torneoId)) {
+            if (inscripcion != null && existente.getId() == inscripcion.getId()) {
+                continue;
+            }
+            ocupadas++;
+            if (existente.getEquipoId() == equipoId) {
+                JOptionPane.showMessageDialog(this, "Este equipo ya está inscrito en el torneo.",
+                        "Inscripción duplicada", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (posicion != null && posicion.equals(existente.getPosicion())) {
+                JOptionPane.showMessageDialog(this, "Esa posición ya está ocupada en el torneo.",
+                        "Posición repetida", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        if (ocupadas >= 16) {
+            JOptionPane.showMessageDialog(this, "El torneo ya tiene 16 equipos inscritos.",
+                    "Torneo completo", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Inscripcion datos = new Inscripcion();
+        if (inscripcion != null) {
+            datos.setId(inscripcion.getId());
+        }
+        datos.setEquipoId(equipoId);
+        datos.setTorneoId(torneoId);
+        datos.setPosicion(posicion);
+
+        boolean correcto = inscripcion == null ? dao.insertar(datos) > 0 : dao.actualizar(datos);
+        if (!correcto) {
+            JOptionPane.showMessageDialog(this,
+                    "No se ha podido guardar la inscripción. Comprueba los datos e inténtalo de nuevo.",
+                    "Error al guardar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        inscripcion = datos;
+        guardado = true;
+        dispose();
     }
 
     /**
@@ -41,7 +197,6 @@ public class DialogoInscripcion extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Nueva inscripción");
-        setEnabled(false);
         setModal(true);
 
         lblEquipo.setText("Equipo");
