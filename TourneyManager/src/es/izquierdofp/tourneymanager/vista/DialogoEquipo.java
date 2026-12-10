@@ -10,8 +10,16 @@ package es.izquierdofp.tourneymanager.vista;
  */
 import es.izquierdofp.tourneymanager.modelo.Equipo;
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import java.io.File;
 import java.text.ParseException;
 import javax.swing.JOptionPane;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class DialogoEquipo extends javax.swing.JDialog {
 
@@ -48,79 +56,143 @@ public class DialogoEquipo extends javax.swing.JDialog {
         txtCiudad.setText(equipo.getCiudad());
         spnFundacion.setValue(equipo.getFundacion());
         rutaLogo = equipo.getLogo();
+
+        if (rutaLogo != null && !rutaLogo.isBlank()) {
+            if (!mostrarLogo(new File(rutaLogo))) {
+                lblVistaLogo.setText("Logo no disponible");
+            }
+        }
     }
 
     public boolean isGuardado() {
         return guardado;
     }
+
     private void guardarEquipo() {
-    String nombre = txtNombre.getText().trim();
-    String ciudad = txtCiudad.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String ciudad = txtCiudad.getText().trim();
 
-    if (nombre.isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Introduce el nombre del equipo.",
-                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
-        txtNombre.requestFocusInWindow();
-        return;
+        if (nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Introduce el nombre del equipo.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            txtNombre.requestFocusInWindow();
+            return;
+        }
+
+        if (ciudad.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Introduce la ciudad del equipo.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            txtCiudad.requestFocusInWindow();
+            return;
+        }
+
+        try {
+            spnFundacion.commitEdit();
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Introduce un año válido entre 1990 y 2100.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            spnFundacion.requestFocusInWindow();
+            return;
+        }
+
+        int fundacion = ((Number) spnFundacion.getValue()).intValue();
+
+        if (fundacion < 1990 || fundacion > 2100) {
+            JOptionPane.showMessageDialog(this,
+                    "El año de fundación debe estar entre 1990 y 2100.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            spnFundacion.requestFocusInWindow();
+            return;
+        }
+
+        Equipo datos = new Equipo();
+        datos.setNombre(nombre);
+        datos.setCiudad(ciudad);
+        datos.setFundacion(fundacion);
+        datos.setLogo(rutaLogo);
+
+        EquipoDAO equipoDAO = new EquipoDAO();
+        boolean resultado;
+
+        if (equipo == null) {
+            resultado = equipoDAO.insertar(datos) > 0;
+        } else {
+            datos.setId(equipo.getId());
+            resultado = equipoDAO.actualizar(datos);
+        }
+
+        if (!resultado) {
+            JOptionPane.showMessageDialog(this,
+                    "No se ha podido guardar el equipo.\n"
+                    + "El nombre debe ser único. Si no está repetido, "
+                    + "consulta el error en la ventana Output.",
+                    "Error al guardar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        guardado = true;
+        dispose();
     }
 
-    if (ciudad.isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Introduce la ciudad del equipo.",
-                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
-        txtCiudad.requestFocusInWindow();
-        return;
+    private void seleccionarLogo() {
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Seleccionar logo del equipo");
+        selector.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        selector.setAcceptAllFileFilterUsed(false);
+        selector.setFileFilter(new FileNameExtensionFilter(
+                "Imágenes (*.png, *.jpg, *.jpeg, *.gif, *.bmp)",
+                "png", "jpg", "jpeg", "gif", "bmp"));
+
+        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File archivo = selector.getSelectedFile();
+
+        if (mostrarLogo(archivo)) {
+            rutaLogo = archivo.getAbsolutePath();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se puede abrir la imagen seleccionada.\n"
+                    + "Elige un archivo de imagen válido.",
+                    "Imagen no válida", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
-    try {
-        spnFundacion.commitEdit();
-    } catch (ParseException e) {
-        JOptionPane.showMessageDialog(this,
-                "Introduce un año válido entre 1990 y 2100.",
-                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
-        spnFundacion.requestFocusInWindow();
-        return;
+    private boolean mostrarLogo(File archivo) {
+        try {
+            BufferedImage imagen = ImageIO.read(archivo);
+
+            if (imagen == null) {
+                return false;
+            }
+
+            int anchoDisponible = Math.max(1, lblVistaLogo.getWidth() - 12);
+            int altoDisponible = Math.max(1, lblVistaLogo.getHeight() - 12);
+
+            double escala = Math.min(
+                    (double) anchoDisponible / imagen.getWidth(),
+                    (double) altoDisponible / imagen.getHeight());
+
+            int ancho = Math.max(1,
+                    (int) (imagen.getWidth() * escala));
+            int alto = Math.max(1,
+                    (int) (imagen.getHeight() * escala));
+
+            Image imagenEscalada = imagen.getScaledInstance(
+                    ancho, alto, Image.SCALE_SMOOTH);
+
+            lblVistaLogo.setIcon(new ImageIcon(imagenEscalada));
+            lblVistaLogo.setText("");
+            return true;
+
+        } catch (IOException e) {
+            return false;
+        }
     }
-
-    int fundacion = ((Number) spnFundacion.getValue()).intValue();
-
-    if (fundacion < 1990 || fundacion > 2100) {
-        JOptionPane.showMessageDialog(this,
-                "El año de fundación debe estar entre 1990 y 2100.",
-                "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
-        spnFundacion.requestFocusInWindow();
-        return;
-    }
-
-    Equipo datos = new Equipo();
-    datos.setNombre(nombre);
-    datos.setCiudad(ciudad);
-    datos.setFundacion(fundacion);
-    datos.setLogo(rutaLogo);
-
-    EquipoDAO equipoDAO = new EquipoDAO();
-    boolean resultado;
-
-    if (equipo == null) {
-        resultado = equipoDAO.insertar(datos) > 0;
-    } else {
-        datos.setId(equipo.getId());
-        resultado = equipoDAO.actualizar(datos);
-    }
-
-    if (!resultado) {
-        JOptionPane.showMessageDialog(this,
-                "No se ha podido guardar el equipo.\n"
-                + "El nombre debe ser único. Si no está repetido, "
-                + "consulta el error en la ventana Output.",
-                "Error al guardar", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    guardado = true;
-    dispose();
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -170,6 +242,7 @@ public class DialogoEquipo extends javax.swing.JDialog {
         lblVistaLogo.setText("Sin logo");
 
         btnSeleccionarLogo.setText("Elegir imagen…");
+        btnSeleccionarLogo.addActionListener(this::btnSeleccionarLogoActionPerformed);
 
         btnGuardar.setText("Guardar");
         btnGuardar.addActionListener(this::btnGuardarActionPerformed);
@@ -255,6 +328,11 @@ public class DialogoEquipo extends javax.swing.JDialog {
         // TODO add your handling code here:
         guardarEquipo();
     }//GEN-LAST:event_btnGuardarActionPerformed
+
+    private void btnSeleccionarLogoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSeleccionarLogoActionPerformed
+        // TODO add your handling code here:
+        seleccionarLogo();
+    }//GEN-LAST:event_btnSeleccionarLogoActionPerformed
 
     /**
      * @param args the command line arguments
