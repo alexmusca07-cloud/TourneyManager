@@ -5,8 +5,13 @@
 package es.izquierdofp.tourneymanager.vista;
 import es.izquierdofp.tourneymanager.datos.DatabaseManager;
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
 import es.izquierdofp.tourneymanager.datos.JugadorDAO;
+import es.izquierdofp.tourneymanager.datos.TorneoDAO;
 import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.modelo.Inscripcion;
+import es.izquierdofp.tourneymanager.modelo.Jugador;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
 import es.izquierdofp.tourneymanager.vista.EquipoTableModel;
 import es.izquierdofp.tourneymanager.vista.InscripcionTableModel;
 import es.izquierdofp.tourneymanager.vista.JugadorTableModel;
@@ -30,6 +35,8 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
     private EquipoDAO equipoDAO = new EquipoDAO();
     private JugadorDAO jugadorDAO = new JugadorDAO();
+    private TorneoDAO torneoDAO = new TorneoDAO();
+    private InscripcionDAO inscripcionDAO = new InscripcionDAO();
 
     /**
      * Creates new form VentanaPrincipal
@@ -42,6 +49,8 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         tblTorneos.setModel(modeloTorneos);
         tblInscripciones.setModel(modeloInscripciones);
         cargarEquipos();
+        cargarTorneos();
+        cargarInscripciones();
         tblEquipos.getSelectionModel().addListSelectionListener(e -> {
         if (!e.getValueIsAdjusting()) {
             cargarJugadores();
@@ -230,6 +239,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         pnlJugadores.setMinimumSize(new java.awt.Dimension(0, 200));
 
         btnAnadirJugador.setText("Añadir");
+        btnAnadirJugador.addActionListener(this::btnAnadirJugadorActionPerformed);
 
         btnEditarJugador.setText("Editar");
         btnEditarJugador.addActionListener(this::btnEditarJugadorActionPerformed);
@@ -314,8 +324,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jScrollPane3.setViewportView(tblTorneos);
 
         btnAnadirTorneo.setText("Añadir");
+        btnAnadirTorneo.addActionListener(this::btnAnadirTorneoActionPerformed);
 
         btnEditarTorneo.setText("Editar");
+        btnEditarTorneo.addActionListener(this::btnEditarTorneoActionPerformed);
 
         btnEliminarTorneo.setText("Eliminar");
         btnEliminarTorneo.addActionListener(this::btnEliminarTorneoActionPerformed);
@@ -382,6 +394,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         btnAnadirInscripcion.addActionListener(this::btnAnadirInscripcionActionPerformed);
 
         btnEditarInscripcion.setText("Editar");
+        btnEditarInscripcion.addActionListener(this::btnEditarInscripcionActionPerformed);
 
         btnEliminarInscripcion.setText("Eliminar");
         btnEliminarInscripcion.addActionListener(this::btnEliminarInscripcionActionPerformed);
@@ -516,18 +529,49 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }
     private void cargarJugadores() {
     int fila = tblEquipos.getSelectedRow();
-
+    
+    
     if (fila != -1) {
         int id = modeloEquipos.getEquipoAt(fila).getId();
         modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(id));
     }
 }
+    
+    private void cargarTorneos() {
+    modeloTorneos.setTorneos(torneoDAO.listar());
+    }
+    
+    private void cargarInscripciones() {
+    modeloInscripciones.setInscripciones(inscripcionDAO.listar());
+    }
     private void btnQuitarJugadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarJugadorActionPerformed
-        // TODO add your handling code here:
+        int fila = tblJugadores.getSelectedRow();
+        if (fila != -1) {
+            Jugador jugador = modeloJugadores.getJugadorAt(fila);
+            int opcion = JOptionPane.showConfirmDialog(this,
+                    "¿Eliminar al jugador " + jugador.getNick() + "?",
+                    "Confirmar borrado", JOptionPane.YES_NO_OPTION);
+            if (opcion == JOptionPane.YES_OPTION) {
+                jugadorDAO.eliminar(jugador.getId());
+                cargarJugadores();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona un jugador.");
+        }
     }//GEN-LAST:event_btnQuitarJugadorActionPerformed
 
     private void btnEditarJugadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarJugadorActionPerformed
-        // TODO add your handling code here:
+        int fila = tblJugadores.getSelectedRow();
+        if (fila != -1) {
+            Jugador jugador = modeloJugadores.getJugadorAt(fila);
+            DialogoJugador dialogo = new DialogoJugador(this, jugador);
+            dialogo.setVisible(true);
+            if (dialogo.isGuardado()) {
+                cargarJugadores();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona un jugador.");
+        }
     }//GEN-LAST:event_btnEditarJugadorActionPerformed
 
     private void btnEliminarEquipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarEquipoActionPerformed
@@ -545,7 +589,20 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_txtBuscarTorneoActionPerformed
 
     private void btnEliminarTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarTorneoActionPerformed
-        // TODO add your handling code here:
+        int fila = tblTorneos.getSelectedRow();
+        if (fila != -1) {
+            Torneo torneo = modeloTorneos.getTorneoAt(fila);
+            int opcion = JOptionPane.showConfirmDialog(this,
+                    "¿Eliminar el torneo " + torneo.getNombre() + "?",
+                    "Confirmar borrado", JOptionPane.YES_NO_OPTION);
+            if (opcion == JOptionPane.YES_OPTION) {
+                torneoDAO.eliminar(torneo.getId());
+                cargarTorneos();
+                cargarInscripciones();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona un torneo.");
+        }
     }//GEN-LAST:event_btnEliminarTorneoActionPerformed
 
     private void txtBuscarInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarInscripcionActionPerformed
@@ -553,11 +610,27 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_txtBuscarInscripcionActionPerformed
 
     private void btnEliminarInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarInscripcionActionPerformed
-        // TODO add your handling code here:
+        int fila = tblInscripciones.getSelectedRow();
+        if (fila != -1) {
+            Inscripcion inscripcion = modeloInscripciones.getInscripcionAt(fila);
+            int opcion = JOptionPane.showConfirmDialog(this,
+                    "¿Eliminar la inscripción seleccionada?",
+                    "Confirmar borrado", JOptionPane.YES_NO_OPTION);
+            if (opcion == JOptionPane.YES_OPTION) {
+                inscripcionDAO.eliminar(inscripcion.getId());
+                cargarInscripciones();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona una inscripción.");
+        }
     }//GEN-LAST:event_btnEliminarInscripcionActionPerformed
 
     private void btnAnadirInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirInscripcionActionPerformed
-        // TODO add your handling code here:
+        DialogoInscripcion dialogo = new DialogoInscripcion(this, null);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            cargarInscripciones();
+        }
     }//GEN-LAST:event_btnAnadirInscripcionActionPerformed
 
     private void itemSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemSalirActionPerformed
@@ -674,6 +747,57 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         }
     }
     }//GEN-LAST:event_btnEditarEquipoActionPerformed
+
+    private void btnAnadirJugadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirJugadorActionPerformed
+        int fila = tblEquipos.getSelectedRow();
+        if (fila != -1) {
+            int equipoId = modeloEquipos.getEquipoAt(fila).getId();
+            DialogoJugador dialogo = new DialogoJugador(this, equipoId);
+            dialogo.setVisible(true);
+            if (dialogo.isGuardado()) {
+                cargarJugadores();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona primero un equipo.");
+        }
+    }//GEN-LAST:event_btnAnadirJugadorActionPerformed
+
+    private void btnAnadirTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirTorneoActionPerformed
+        DialogoTorneo dialogo = new DialogoTorneo(this, null);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            cargarTorneos();
+        }
+    }//GEN-LAST:event_btnAnadirTorneoActionPerformed
+
+    private void btnEditarTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarTorneoActionPerformed
+        int fila = tblTorneos.getSelectedRow();
+        if (fila != -1) {
+            Torneo torneo = modeloTorneos.getTorneoAt(fila);
+            DialogoTorneo dialogo = new DialogoTorneo(this, torneo);
+            dialogo.setVisible(true);
+            if (dialogo.isGuardado()) {
+                cargarTorneos();
+                cargarInscripciones();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona un torneo.");
+        }
+    }//GEN-LAST:event_btnEditarTorneoActionPerformed
+
+    private void btnEditarInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarInscripcionActionPerformed
+        int fila = tblInscripciones.getSelectedRow();
+        if (fila != -1) {
+            Inscripcion inscripcion = modeloInscripciones.getInscripcionAt(fila);
+            DialogoInscripcion dialogo = new DialogoInscripcion(this, inscripcion);
+            dialogo.setVisible(true);
+            if (dialogo.isGuardado()) {
+                cargarInscripciones();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecciona una inscripción.");
+        }
+    }//GEN-LAST:event_btnEditarInscripcionActionPerformed
 
     /**
      * @param args the command line arguments
