@@ -10,6 +10,7 @@ import es.izquierdofp.tourneymanager.modelo.Juego;
 import es.izquierdofp.tourneymanager.modelo.Rol;
 import java.util.List;
 import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -29,6 +30,10 @@ public class DialogoCatalogos extends javax.swing.JDialog {
         initComponents();
         cargarJuegos();
         cargarRoles();
+        btnAnadirJuego.addActionListener(e -> anadirJuego());
+        btnRenombrarJuego.addActionListener(e -> renombrarJuego());
+        btnAnadirRol.addActionListener(e -> anadirRol());
+        btnRenombrarRol.addActionListener(e -> renombrarRol());
     }
 
     private void cargarJuegos() {
@@ -47,6 +52,97 @@ public class DialogoCatalogos extends javax.swing.JDialog {
             modelo.addElement(rol.getNombre());
         }
         listaRoles.setModel(modelo);
+    }
+
+    private String pedirNombre(String mensaje, String valorInicial) {
+        String nombre = (String) JOptionPane.showInputDialog(this, mensaje,
+                "Catálogos", JOptionPane.QUESTION_MESSAGE, null, null, valorInicial);
+        if (nombre == null) {
+            return null;
+        }
+        nombre = nombre.trim();
+        if (nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede estar vacío.",
+                    "Nombre obligatorio", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return nombre;
+    }
+
+    private void anadirJuego() {
+        String nombre = pedirNombre("Nombre del videojuego:", "");
+        if (nombre == null) {
+            return;
+        }
+        Juego juego = new Juego();
+        juego.setNombre(nombre);
+        if (new JuegoDAO().insertar(juego) <= 0) {
+            JOptionPane.showMessageDialog(this, "No se ha podido añadir el videojuego. Comprueba que el nombre no esté repetido.",
+                    "Error al añadir", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarJuegos();
+    }
+
+    private void renombrarJuego() {
+        int indice = listaJuegos.getSelectedIndex();
+        if (indice < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un videojuego.",
+                    "Sin selección", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Juego seleccionado = juegos.get(indice);
+        String nombre = pedirNombre("Nuevo nombre del videojuego:", seleccionado.getNombre());
+        if (nombre == null || nombre.equals(seleccionado.getNombre())) {
+            return;
+        }
+        Juego juego = new Juego();
+        juego.setId(seleccionado.getId());
+        juego.setNombre(nombre);
+        if (!new JuegoDAO().actualizar(juego)) {
+            JOptionPane.showMessageDialog(this, "No se ha podido renombrar el videojuego. Comprueba que el nombre no esté repetido.",
+                    "Error al renombrar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarJuegos();
+    }
+
+    private void anadirRol() {
+        String nombre = pedirNombre("Nombre del rol:", "");
+        if (nombre == null) {
+            return;
+        }
+        Rol rol = new Rol();
+        rol.setNombre(nombre);
+        if (new RolDAO().insertar(rol) <= 0) {
+            JOptionPane.showMessageDialog(this, "No se ha podido añadir el rol. Comprueba que el nombre no esté repetido.",
+                    "Error al añadir", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarRoles();
+    }
+
+    private void renombrarRol() {
+        int indice = listaRoles.getSelectedIndex();
+        if (indice < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un rol.",
+                    "Sin selección", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Rol seleccionado = roles.get(indice);
+        String nombre = pedirNombre("Nuevo nombre del rol:", seleccionado.getNombre());
+        if (nombre == null || nombre.equals(seleccionado.getNombre())) {
+            return;
+        }
+        Rol rol = new Rol();
+        rol.setId(seleccionado.getId());
+        rol.setNombre(nombre);
+        if (!new RolDAO().actualizar(rol)) {
+            JOptionPane.showMessageDialog(this, "No se ha podido renombrar el rol. Comprueba que el nombre no esté repetido.",
+                    "Error al renombrar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarRoles();
     }
 
     /**
