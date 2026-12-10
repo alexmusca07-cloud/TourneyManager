@@ -216,6 +216,7 @@ public class DialogoTorneo extends javax.swing.JDialog {
         chkOnline.setText("Torneo online");
 
         btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
 
         btnGuardar.setText("Guardar");
         btnGuardar.addActionListener(this::btnGuardarActionPerformed);
@@ -281,6 +282,11 @@ public class DialogoTorneo extends javax.swing.JDialog {
         // TODO add your handling code here:
         guardarTorneo();
     }//GEN-LAST:event_btnGuardarActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        // TODO add your handling code here:
+        dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
 
     /**
      * @param args the command line arguments
