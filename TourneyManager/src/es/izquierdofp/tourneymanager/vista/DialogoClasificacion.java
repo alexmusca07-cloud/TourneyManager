@@ -4,13 +4,30 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
+import es.izquierdofp.tourneymanager.datos.TorneoDAO;
+import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.modelo.Inscripcion;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
+import java.awt.Color;
+import java.awt.Component;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author AlexG
  */
 public class DialogoClasificacion extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoClasificacion.class.getName());
+    private List<Torneo> torneos;
 
     /**
      * Creates new form DialogoClasificacion
@@ -18,6 +35,81 @@ public class DialogoClasificacion extends javax.swing.JDialog {
     public DialogoClasificacion(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        configurarTablaClasificacion();
+        cargarTorneos();
+        cmbTorneo.addActionListener(e -> cargarClasificacion());
+        cargarClasificacion();
+    }
+
+    private void configurarTablaClasificacion() {
+        tblClasificacion.setModel(new DefaultTableModel(
+                new Object[]{"Posición", "Equipo", "Medalla"}, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        });
+        tblClasificacion.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabla, Object valor,
+                    boolean seleccionado, boolean foco, int fila, int columna) {
+                Component componente = super.getTableCellRendererComponent(
+                        tabla, valor, seleccionado, foco, fila, columna);
+                if (!seleccionado) {
+                    Object posicion = tabla.getValueAt(fila, 0);
+                    Color color = tabla.getBackground();
+                    if (Integer.valueOf(1).equals(posicion)) {
+                        color = new Color(111, 81, 19);
+                    } else if (Integer.valueOf(2).equals(posicion)) {
+                        color = new Color(83, 91, 103);
+                    } else if (Integer.valueOf(3).equals(posicion)) {
+                        color = new Color(119, 68, 42);
+                    }
+                    componente.setBackground(color);
+                    componente.setForeground(posicion instanceof Integer numero
+                            && numero <= 3 ? Color.WHITE : tabla.getForeground());
+                }
+                return componente;
+            }
+        });
+    }
+
+    private void cargarTorneos() {
+        torneos = new TorneoDAO().listar();
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (Torneo torneo : torneos) {
+            modelo.addElement(torneo.getNombre());
+        }
+        cmbTorneo.setModel(modelo);
+    }
+
+    private void cargarClasificacion() {
+        DefaultTableModel modelo = (DefaultTableModel) tblClasificacion.getModel();
+        modelo.setRowCount(0);
+        int indice = cmbTorneo.getSelectedIndex();
+        if (indice < 0 || indice >= torneos.size()) {
+            return;
+        }
+
+        Map<Integer, String> nombres = new HashMap<>();
+        for (Equipo equipo : new EquipoDAO().listar()) {
+            nombres.put(equipo.getId(), equipo.getNombre());
+        }
+        for (Inscripcion inscripcion : new InscripcionDAO().listarPorTorneo(
+                torneos.get(indice).getId())) {
+            Integer posicion = inscripcion.getPosicion();
+            String medalla = posicion == null ? "Sin jugar" : switch (posicion) {
+                case 1 ->
+                    "Oro";
+                case 2 ->
+                    "Plata";
+                case 3 ->
+                    "Bronce";
+                default ->
+                    "";
+            };
+            modelo.addRow(new Object[]{posicion, nombres.get(inscripcion.getEquipoId()), medalla});
+        }
     }
 
     /**
