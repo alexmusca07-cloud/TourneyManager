@@ -64,8 +64,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         tblJugadores.setAutoCreateRowSorter(true);
         tblTorneos.setModel(modeloTorneos);
         tblTorneos.setAutoCreateRowSorter(true);
+        tblTorneos.getColumnModel().getColumn(3).setCellRenderer(new TorneoRenderer());
         tblInscripciones.setModel(modeloInscripciones);
         tblInscripciones.setAutoCreateRowSorter(true);
+        tblInscripciones.getColumnModel().getColumn(3).setCellRenderer(new InscripcionRenderer());
 
         cargarEquipos();
         cargarTorneos();
