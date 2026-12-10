@@ -5,6 +5,7 @@
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.EstadisticasDAO;
 import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
 import es.izquierdofp.tourneymanager.datos.TorneoDAO;
 import es.izquierdofp.tourneymanager.modelo.Equipo;
@@ -15,8 +16,11 @@ import java.awt.Component;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JTable;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
@@ -36,9 +40,49 @@ public class DialogoClasificacion extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         configurarTablaClasificacion();
+        configurarTablaRanking();
         cargarTorneos();
         cmbTorneo.addActionListener(e -> cargarClasificacion());
         cargarClasificacion();
+        cargarRanking();
+        btnCerrar.addActionListener(e -> dispose());
+    }
+
+    private void configurarTablaRanking() {
+        tblRanking.setModel(new DefaultTableModel(
+                new Object[]{"Puesto", "Equipo", "Puntos"}, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        });
+    }
+
+    private void cargarRanking() {
+        new SwingWorker<Map<String, Integer>, Void>() {
+            @Override
+            protected Map<String, Integer> doInBackground() {
+                return new EstadisticasDAO().ranking();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    DefaultTableModel modelo = (DefaultTableModel) tblRanking.getModel();
+                    modelo.setRowCount(0);
+                    int puesto = 1;
+                    for (Map.Entry<String, Integer> entrada : get().entrySet()) {
+                        modelo.addRow(new Object[]{puesto++, entrada.getKey(), entrada.getValue()});
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    JOptionPane.showMessageDialog(DialogoClasificacion.this,
+                            "No se ha podido cargar el ranking global.",
+                            "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
     }
 
     private void configurarTablaClasificacion() {

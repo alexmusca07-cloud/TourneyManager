@@ -91,6 +91,13 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         enlazarFiltro(txtBuscarInscripcion, tblInscripciones, 1, 2);
 
         itemExportarCSV.addActionListener(this::itemExportarCSVActionPerformed);
+        javax.swing.JMenuItem itemClasificacion = new javax.swing.JMenuItem("Clasificación");
+        itemClasificacion.addActionListener(e -> {
+            DialogoClasificacion dialogo = new DialogoClasificacion(this, true);
+            dialogo.setLocationRelativeTo(this);
+            dialogo.setVisible(true);
+        });
+        menuVer.add(itemClasificacion);
     }
 
     /**
@@ -794,17 +801,23 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
     private void itemNuevoActionPerformed(java.awt.event.ActionEvent evt) {
         switch (tabPrincipal.getSelectedIndex()) {
-            case 0 -> btnAnadirEquipoActionPerformed(evt);
-            case 1 -> btnAnadirTorneoActionPerformed(evt);
-            case 2 -> btnAnadirInscripcionActionPerformed(evt);
+            case 0 ->
+                btnAnadirEquipoActionPerformed(evt);
+            case 1 ->
+                btnAnadirTorneoActionPerformed(evt);
+            case 2 ->
+                btnAnadirInscripcionActionPerformed(evt);
         }
     }
 
     private void itemEditarActionPerformed(java.awt.event.ActionEvent evt) {
         switch (tabPrincipal.getSelectedIndex()) {
-            case 0 -> btnEditarEquipoActionPerformed(evt);
-            case 1 -> btnEditarTorneoActionPerformed(evt);
-            case 2 -> btnEditarInscripcionActionPerformed(evt);
+            case 0 ->
+                btnEditarEquipoActionPerformed(evt);
+            case 1 ->
+                btnEditarTorneoActionPerformed(evt);
+            case 2 ->
+                btnEditarInscripcionActionPerformed(evt);
         }
     }
 
@@ -932,9 +945,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
     private void itemEliminarActionPerformed(java.awt.event.ActionEvent evt) {
         switch (tabPrincipal.getSelectedIndex()) {
-            case 0 -> btnEliminarEquipoActionPerformed(evt);
-            case 1 -> btnEliminarTorneoActionPerformed(evt);
-            case 2 -> btnEliminarInscripcionActionPerformed(evt);
+            case 0 ->
+                btnEliminarEquipoActionPerformed(evt);
+            case 1 ->
+                btnEliminarTorneoActionPerformed(evt);
+            case 2 ->
+                btnEliminarInscripcionActionPerformed(evt);
         }
     }
 
@@ -950,10 +966,14 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
     private void itemExportarCSVActionPerformed(java.awt.event.ActionEvent evt) {
         JTable tablaActiva = switch (tabPrincipal.getSelectedIndex()) {
-            case 0 -> tblEquipos;
-            case 1 -> tblTorneos;
-            case 2 -> tblInscripciones;
-            default -> null;
+            case 0 ->
+                tblEquipos;
+            case 1 ->
+                tblTorneos;
+            case 2 ->
+                tblInscripciones;
+            default ->
+                null;
         };
         if (tablaActiva == null) {
             return;
