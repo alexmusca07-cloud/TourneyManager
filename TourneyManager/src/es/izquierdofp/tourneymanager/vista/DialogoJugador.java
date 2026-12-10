@@ -4,9 +4,14 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.JugadorDAO;
 import es.izquierdofp.tourneymanager.datos.RolDAO;
+import es.izquierdofp.tourneymanager.modelo.Jugador;
 import es.izquierdofp.tourneymanager.modelo.Rol;
+import java.text.ParseException;
 import java.util.List;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -30,6 +35,7 @@ public class DialogoJugador extends javax.swing.JDialog {
         this(parent, true);
         this.equipoId = equipoId;
         cargarRoles();
+        btnGuardar.addActionListener(e -> guardarJugador());
         setLocationRelativeTo(parent);
     }
 
@@ -40,6 +46,87 @@ public class DialogoJugador extends javax.swing.JDialog {
             cmbRol.addItem(rol.getNombre());
         }
         cmbRol.setSelectedIndex(-1);
+    }
+
+    private void guardarJugador() {
+        String nick = txtNick.getText().trim();
+        String nombre = txtNombre.getText().trim();
+
+        if (nick.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Introduce el nick del jugador.",
+                    "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+            txtNick.requestFocusInWindow();
+            return;
+        }
+        if (nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Introduce el nombre del jugador.",
+                    "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+            txtNombre.requestFocusInWindow();
+            return;
+        }
+        int indiceRol = cmbRol.getSelectedIndex();
+        if (indiceRol < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un rol.",
+                    "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+            cmbRol.requestFocusInWindow();
+            return;
+        }
+
+        try {
+            spnEdad.commitEdit();
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(this, "Introduce una edad válida entre 14 y 60 años.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            spnEdad.requestFocusInWindow();
+            return;
+        }
+        int edad = ((Number) spnEdad.getValue()).intValue();
+        if (edad < 14 || edad > 60) {
+            JOptionPane.showMessageDialog(this, "La edad debe estar entre 14 y 60 años.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (equipoId <= 0 || new EquipoDAO().obtener(equipoId) == null) {
+            JOptionPane.showMessageDialog(this, "El equipo seleccionado ya no está disponible.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int rolId = roles.get(indiceRol).getId();
+        if (new RolDAO().obtener(rolId) == null) {
+            JOptionPane.showMessageDialog(this, "El rol seleccionado ya no está disponible.",
+                    "Datos incorrectos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        JugadorDAO dao = new JugadorDAO();
+        if (dao.listarPorEquipo(equipoId).size() >= 7) {
+            JOptionPane.showMessageDialog(this, "El equipo ya tiene 7 jugadores.",
+                    "Equipo completo", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        for (Jugador existente : dao.listar()) {
+            if (existente.getNick().equals(nick)) {
+                JOptionPane.showMessageDialog(this, "Ya existe un jugador con ese nick.",
+                        "Nick repetido", JOptionPane.WARNING_MESSAGE);
+                txtNick.requestFocusInWindow();
+                return;
+            }
+        }
+
+        Jugador jugador = new Jugador();
+        jugador.setEquipoId(equipoId);
+        jugador.setRolId(rolId);
+        jugador.setNick(nick);
+        jugador.setNombre(nombre);
+        jugador.setEdad(edad);
+
+        if (dao.insertar(jugador) <= 0) {
+            JOptionPane.showMessageDialog(this, "No se ha podido guardar el jugador.",
+                    "Error al guardar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        dispose();
     }
 
     /**
