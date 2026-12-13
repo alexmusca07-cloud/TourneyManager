@@ -69,10 +69,25 @@ public class JugadorDAO {
         return jugadores;
     }
 
+    public List<Jugador> buscar(String texto) {
+        String filtro = texto.toLowerCase(java.util.Locale.ROOT);
+        return listar().stream().filter(jugador ->
+                jugador.getNick().toLowerCase(java.util.Locale.ROOT).contains(filtro)
+                || jugador.getNombre().toLowerCase(java.util.Locale.ROOT).contains(filtro)).toList();
+    }
+
+    public Jugador obtener(int id) {
+        return listar().stream().filter(jugador -> jugador.getId() == id).findFirst().orElse(null);
+    }
+
     public int insertar(Jugador jugador) {
         String sql = "INSERT INTO jugador (equipo_id, rol_id, nick, nombre, edad) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            if (listarPorEquipo(jugador.getEquipoId()).size() >= 7) {
+                return -1;
+            }
 
             ps.setInt(1, jugador.getEquipoId());
             ps.setInt(2, jugador.getRolId());
@@ -80,17 +95,34 @@ public class JugadorDAO {
             ps.setString(4, jugador.getNombre());
             ps.setInt(5, jugador.getEdad());
 
-            return ps.executeUpdate();
+            if (ps.executeUpdate() != 1) {
+                return -1;
+            }
+
+            try (PreparedStatement consultaId = conexion.prepareStatement("SELECT last_insert_rowid()"); ResultSet rs = consultaId.executeQuery()) {
+                if (rs.next()) {
+                    int id = rs.getInt(1);
+                    jugador.setId(id);
+                    return id;
+                }
+            }
 
         } catch (Exception e) {
             return -1;
         }
+        return -1;
     }
 
     public boolean actualizar(Jugador jugador) {
         String sql = "UPDATE jugador SET equipo_id = ?, rol_id = ?, nick = ?, nombre = ?, edad = ? WHERE id = ?";
 
         try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            Jugador anterior = obtener(jugador.getId());
+            if (anterior != null && anterior.getEquipoId() != jugador.getEquipoId()
+                    && listarPorEquipo(jugador.getEquipoId()).size() >= 7) {
+                return false;
+            }
 
             ps.setInt(1, jugador.getEquipoId());
             ps.setInt(2, jugador.getRolId());
