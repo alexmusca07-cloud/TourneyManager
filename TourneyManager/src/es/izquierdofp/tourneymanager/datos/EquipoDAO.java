@@ -10,6 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -19,10 +20,10 @@ public class EquipoDAO {
 
     private JugadorDAO jugadorDAO = new JugadorDAO();
 
-    public ArrayList<Equipo> listar() {
+    public List<Equipo> listar() {
         ArrayList<Equipo> equipos = new ArrayList<>();
 
-        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement("SELECT * FROM equipo ORDER BY id"); ResultSet rs = ps.executeQuery()) {
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement("SELECT * FROM equipo ORDER BY nombre"); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 Equipo equipo = new Equipo();
@@ -41,10 +42,10 @@ public class EquipoDAO {
         return equipos;
     }
 
-    public ArrayList<Equipo> buscar(String texto) {
+    public List<Equipo> buscar(String texto) {
         ArrayList<Equipo> equipos = new ArrayList<>();
 
-        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement("SELECT * FROM equipo WHERE nombre LIKE ? OR ciudad LIKE ? ORDER BY id")) {
+        try (Connection conexion = DatabaseManager.getConnection(); PreparedStatement ps = conexion.prepareStatement("SELECT * FROM equipo WHERE nombre LIKE ? OR ciudad LIKE ? ORDER BY nombre")) {
 
             ps.setString(1, "%" + texto + "%");
             ps.setString(2, "%" + texto + "%");
@@ -103,7 +104,9 @@ public class EquipoDAO {
 
             try (PreparedStatement ps2 = conexion.prepareStatement("SELECT last_insert_rowid()"); ResultSet rs = ps2.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1);
+                    int id = rs.getInt(1);
+                    equipo.setId(id);
+                    return id;
                 }
             }
 
